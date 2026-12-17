@@ -60,7 +60,7 @@ Um app de mesa (Mac e Windows) gratuito e de código aberto. Pense num Granola +
 - **Sem Git:** clique no botão verde **Code → Download ZIP** aqui no GitHub e descompacte.
 - **Com Git:**
   ```bash
-  git clone https://github.com/mateus649/open-your-mind.git
+  git clone https://github.com/MateusPaiv/open-your-mind.git
   ```
 
 **3. Abra o Terminal na pasta do app** e rode, um de cada vez:
@@ -95,7 +95,7 @@ npm run abrir:mac
 
 ### No Windows
 
-O app foi feito para rodar no Windows também, mas **ainda está em teste lá**, principalmente a gravação e a transcrição. Se algo não funcionar, abra uma [issue](https://github.com/mateus649/open-your-mind/issues).
+O app foi feito para rodar no Windows também, mas **ainda está em teste lá**, principalmente a gravação e a transcrição. Se algo não funcionar, abra uma [issue](https://github.com/MateusPaiv/open-your-mind/issues).
 
 1. Instale o [Node.js](https://nodejs.org) (versão **LTS**).
 2. Baixe o app (**Code → Download ZIP**) e descompacte.
@@ -175,7 +175,7 @@ npm install-scripts approve esbuild better-sqlite3 electron-winstaller
 
 ## Quer ajudar?
 
-Ideias, bugs e pull requests são bem-vindos. Abra uma [issue](https://github.com/mateus649/open-your-mind/issues).
+Ideias, bugs e pull requests são bem-vindos. Abra uma [issue](https://github.com/MateusPaiv/open-your-mind/issues).
 
 - **[CLAUDE.md](CLAUDE.md)** explica, em linguagem simples, como o código está organizado e as regras do projeto. Serve para pessoas e para o Claude Code.
 - Comandos do dia a dia:

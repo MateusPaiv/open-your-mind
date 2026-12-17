@@ -6,9 +6,9 @@
   "license": "MIT",
   "repository": {
     "type": "git",
-    "url": "https://github.com/mateus649/open-your-mind.git"
+    "url": "https://github.com/MateusPaiv/open-your-mind.git"
   },
-  "homepage": "https://github.com/mateus649/open-your-mind#readme",
+  "homepage": "https://github.com/MateusPaiv/open-your-mind#readme",
   "private": true,
   "main": "./out/main/index.js",
   "scripts": {

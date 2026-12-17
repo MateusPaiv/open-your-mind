@@ -6,6 +6,7 @@ import type { Configuracoes as Cfg, InfoApp, InfoBackup, Tema, TipoBackup } from
 import { Cabecalho } from '@/components/Cabecalho'
 import { Button } from '@/components/ui/button'
 import { Card, CardCabecalho, CardConteudo, CardDescricao, CardTitulo } from '@/components/ui/card'
+import { SecaoAgenda } from '@/components/SecaoAgenda'
 import { cn, formatarBytes } from '@/lib/utils'
 
 const NOME_TIPO: Record<TipoBackup, string> = {
@@ -111,6 +112,8 @@ export function Configuracoes({ info, cfg, aoSalvar }: { info: InfoApp; cfg: Cfg
             ))}
           </div>
         </Secao>
+
+        <SecaoAgenda cfg={cfg} aoSalvar={aoSalvar} />
 
         <ModeloDiario />
 

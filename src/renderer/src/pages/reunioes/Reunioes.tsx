@@ -8,6 +8,7 @@ import { gravacao, tempo, useAgora, useGravacao } from '@/lib/gravacaoAtual'
 import { useNavegacao } from '@/lib/navegacao'
 import { cn } from '@/lib/utils'
 import { DetalheReuniao } from './DetalheReuniao'
+import { ProximasReunioes } from '@/components/ProximasReunioes'
 
 function rotuloGrupo(iso: string): string {
   const dia = dataISO(new Date(iso))
@@ -166,6 +167,11 @@ export function Reunioes() {
         </div>
 
         {perm && <Permissoes perm={perm} aoMudar={() => window.api.reunioes.permissoes().then(setPerm)} />}
+
+        <div className="mx-3 mb-3 rounded-lg border border-border p-1.5">
+          <div className="px-2 pb-1 pt-0.5 text-[11px] font-medium uppercase tracking-wide text-muted-foreground">Na agenda</div>
+          <ProximasReunioes compacto limite={4} />
+        </div>
 
         <div className="px-3 pb-2">
           <div className="relative">

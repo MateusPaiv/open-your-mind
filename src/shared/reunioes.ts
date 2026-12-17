@@ -1,4 +1,5 @@
 // Reuniões: gravação, transcrição e separação de pessoas
+import type { Participante } from './agenda'
 
 export type StatusReuniao = 'gravando' | 'na_fila' | 'transcrevendo' | 'transcrita' | 'erro'
 
@@ -40,6 +41,10 @@ export interface Reuniao extends ReuniaoResumo {
   idiomas: string[]
   semSomDoSistema: boolean
   bytesAudio: number
+  /** Da agenda (quando a reunião está ligada a um evento) */
+  participantes: Participante[]
+  linkReuniao: string | null
+  eventoChave: string | null
 }
 
 export interface ResultadoBuscaReuniao {
@@ -91,7 +96,10 @@ export interface ReunioesApi {
   pedirTela(): Promise<void>
   abrirAjustes(tipo: 'microfone' | 'tela'): Promise<void>
 
-  iniciarGravacao(semSomDoSistema: boolean): Promise<ReuniaoResumo>
+  /** Sem eventoId, liga sozinho ao evento da agenda que está acontecendo agora (se houver). */
+  iniciarGravacao(semSomDoSistema: boolean, eventoId?: number | null): Promise<ReuniaoResumo>
+  /** Liga a reunião a um evento da agenda (título e participantes), ou desliga com null. */
+  vincularEvento(id: number, eventoId: number | null): Promise<void>
   bloco(id: number, canal: Canal, dados: ArrayBuffer): Promise<void>
   finalizarGravacao(id: number, duracaoSeg: number): Promise<void>
   /** A interface avisa quando começa/termina de gravar (atualiza a barra do sistema). */
@@ -101,7 +109,7 @@ export interface ReunioesApi {
 export const METODOS_REUNIOES: (keyof ReunioesApi)[] = [
   'listar', 'obter', 'buscar', 'renomear', 'renomearLocutor', 'excluir', 'excluirAudio', 'transcreverDeNovo',
   'criarNota', 'abrirPasta', 'status', 'permissoes', 'pedirMicrofone', 'pedirTela', 'abrirAjustes',
-  'iniciarGravacao', 'bloco', 'finalizarGravacao', 'avisarEstado'
+  'iniciarGravacao', 'vincularEvento', 'bloco', 'finalizarGravacao', 'avisarEstado'
 ]
 
 /** Endereço do áudio de um canal, para o player (servido pelo próprio app). */

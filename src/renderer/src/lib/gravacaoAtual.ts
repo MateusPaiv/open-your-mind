@@ -27,8 +27,8 @@ export const gravacao = {
     return () => ouvintes.delete(o)
   },
 
-  /** Começa a gravar. Devolve o id da reunião, ou null se não conseguiu. */
-  async iniciar(): Promise<number | null> {
+  /** Começa a gravar (ligada a um evento da agenda, se informado). Devolve o id da reunião, ou null se não conseguiu. */
+  async iniciar(eventoId?: number | null): Promise<number | null> {
     if (estado.fase !== 'parado') return estado.fase === 'gravando' ? estado.reuniaoId : null
     mudar({ fase: 'iniciando' })
     try {
@@ -37,7 +37,7 @@ export const gravacao = {
         throw new Error('O app não tem permissão para usar o microfone.')
       const g = new Gravador()
       g.aoPerderMicrofone = () => void gravacao.parar()
-      const id = await g.iniciar()
+      const id = await g.iniciar(eventoId)
       gravador = g
       mudar({ fase: 'gravando', reuniaoId: id, inicio: g.inicio, semSomDoSistema: g.semSomDoSistema })
       return id
@@ -78,9 +78,16 @@ export const gravacao = {
 declare global {
   interface Window {
     __oymAlternarGravacao?: () => Promise<string | null>
+    __oymGravarEvento?: (eventoId: number) => Promise<string | null>
   }
 }
 window.__oymAlternarGravacao = gravacao.alternar
+// clique no aviso "sua reunião vai começar"
+window.__oymGravarEvento = async (eventoId: number) => {
+  if (estado.fase !== 'parado') return null
+  const id = await gravacao.iniciar(eventoId)
+  return id === null && estado.fase === 'parado' ? estado.erro : null
+}
 
 export function useGravacao(): EstadoGravacao {
   return useSyncExternalStore(gravacao.assinar, gravacao.obter)

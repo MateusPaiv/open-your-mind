@@ -2,7 +2,7 @@
 
 App pessoal para **Reuniões, Kanban e Notas**, com tudo salvo no seu próprio computador.
 
-> Status: **Fase 2 concluída** — Reuniões (gravação, transcrição e separação de pessoas), Kanban e Notas. Agenda chega na Fase 3.
+> Status: **Fase 3 concluída** — Agenda do Google, Reuniões (gravação, transcrição e separação de pessoas), Kanban e Notas. Próxima: "Quem é quem" (Fase 4).
 
 ## O que já faz
 
@@ -32,6 +32,13 @@ App pessoal para **Reuniões, Kanban e Notas**, com tudo salvo no seu próprio c
 - Player: clique no horário de uma fala para ouvir dali; velocidade até 2×
 - **Anotações** da reunião (viram uma nota em Notas → Reuniões, com `[[links]]`)
 - Busca em tudo o que foi dito; copiar transcrição; excluir só o áudio para liberar espaço
+
+**Agenda (Google, só leitura)**
+- Conecta pelo **Endereço secreto no formato iCal** (Configurações → Agenda); atualiza a cada 5 min
+- **Próximas reuniões** no Início e na tela Reuniões, com **Entrar** (abre o Meet) e **Entrar e gravar**
+- A gravação pega sozinha o **título e os participantes** do evento do horário; dá para trocar ou desligar depois
+- Participantes viram sugestões ao renomear "Pessoa 1" e entram na busca ("reuniões com a Ana")
+- Aviso antes da reunião (clique = entrar e gravar) e aviso para parar a gravação quando a reunião passou do fim
 
 ## Transcrição: o que cada máquina precisa
 

@@ -14,9 +14,15 @@ import { notasApi, prepararNotas } from './notas'
 import { abrirEntradaRapida, fecharEntradaRapida } from './entrada-rapida'
 import { estaGravando, fecharGravacoesAbertas, prepararReunioes, reunioesApi } from './reunioes'
 import { METODOS_REUNIOES } from '../shared/reunioes'
+import { agendaApi, prepararAgenda } from './agenda'
+import { METODOS_AGENDA } from '../shared/agenda'
 import { capturarSeSolicitado } from './captura'
 
 app.setName('Open your mind')
+// Windows: necessário para as notificações (avisos de reunião) funcionarem
+if (process.platform === 'win32') app.setAppUserModelId('com.openyourmind.app')
+
+let gravandoAgora: number | null = null
 
 // Áudios das reuniões servidos ao player (precisa ser registrado antes do app ficar pronto)
 protocol.registerSchemesAsPrivileged([
@@ -71,7 +77,20 @@ async function iniciar(): Promise<void> {
     mudou: (id) => {
       for (const w of BrowserWindow.getAllWindows()) w.webContents.send('reunioes:mudou', id)
     },
-    estadoGravacao: (g) => estadoGravacaoNaBandeja(g)
+    estadoGravacao: (g) => {
+      gravandoAgora = g?.id ?? null
+      estadoGravacaoNaBandeja(g)
+    }
+  })
+  prepararAgenda({
+    mudou: () => {
+      for (const w of BrowserWindow.getAllWindows()) w.webContents.send('agenda:mudou')
+    },
+    gravarEvento: (eventoId) => executarNaJanela(`window.__oymGravarEvento ? window.__oymGravarEvento(${Number(eventoId)}) : 'O app ainda está abrindo'`),
+    pararGravacao: () => {
+      if (gravandoAgora) executarNaJanela('window.__oymAlternarGravacao ? window.__oymAlternarGravacao() : null')
+    },
+    gravacaoAtual: () => gravandoAgora
   })
   registrarIpc()
   criarJanela()
@@ -103,11 +122,15 @@ function navegar(n: Navegacao): void {
 
 /** Liga/desliga a gravação pela barra do sistema. A captura acontece na janela (mesmo escondida). */
 function alternarGravacao(): void {
+  executarNaJanela('window.__oymAlternarGravacao ? window.__oymAlternarGravacao() : "O app ainda está abrindo"')
+}
+
+/** Roda um comando da gravação na janela, contando como clique do usuário (exigido para capturar o som do sistema). */
+function executarNaJanela(codigo: string): void {
   if (!janela) criarJanela()
   const executar = () =>
-    // "true" = conta como clique do usuário (necessário para capturar o som do sistema)
     janela?.webContents
-      .executeJavaScript('window.__oymAlternarGravacao ? window.__oymAlternarGravacao() : "O app ainda está abrindo"', true)
+      .executeJavaScript(codigo, true)
       .then((erro: string | null) => {
         if (erro) navegar({ pagina: 'reunioes' }) // mostra o motivo na tela de Reuniões
       })
@@ -268,6 +291,10 @@ function registrarIpc(): void {
     ipcMain.handle(`notas:${m}`, (_e, ...args) => fn(...args))
   }
 
+  for (const m of METODOS_AGENDA) {
+    const fn = agendaApi[m] as (...a: unknown[]) => Promise<unknown>
+    ipcMain.handle(`agenda:${m}`, (_e, ...args) => fn(...args))
+  }
   for (const m of METODOS_REUNIOES) {
     const fn = reunioesApi[m] as (...a: unknown[]) => Promise<unknown>
     ipcMain.handle(`reunioes:${m}`, (_e, ...args) => fn(...args))

@@ -1,6 +1,8 @@
 import { useCallback, useEffect, useState } from 'react'
 import {
+  CalendarDays,
   CircleAlert,
+  ExternalLink,
   Copy,
   Ellipsis,
   FolderOpen,
@@ -23,6 +25,7 @@ import { mensagemErro } from '@/lib/erros'
 import { gravacao, tempo, useAgora, useGravacao } from '@/lib/gravacaoAtual'
 import { cn, formatarBytes } from '@/lib/utils'
 import { NotaReuniao } from './NotaReuniao'
+import { LigarEvento } from './LigarEvento'
 import { Transcricao, transcricaoComoTexto } from './Transcricao'
 import { usePlayer } from './usePlayer'
 
@@ -127,6 +130,7 @@ export function DetalheReuniao({ id, aoExcluir }: Props) {
   const [aba, setAba] = useState<'transcricao' | 'notas'>('transcricao')
   const [confirmar, setConfirmar] = useState<'reuniao' | 'audio' | null>(null)
   const [aviso, setAviso] = useState<string | null>(null)
+  const [ligando, setLigando] = useState(false)
   const g = useGravacao()
   const gravandoEsta = (g.fase === 'gravando' || g.fase === 'parando') && g.reuniaoId === id
 
@@ -171,6 +175,7 @@ export function DetalheReuniao({ id, aoExcluir }: Props) {
     setTimeout(() => setAviso(null), 2000)
   }
 
+  const participantes = r.participantes.filter((p) => !p.eu)
   const pessoas = r.locutores.filter((l) => l.numero > 0 && r.falas.some((f) => f.locutor === l.numero)).length
   const emAndamento = r.status === 'na_fila' || r.status === 'transcrevendo'
 
@@ -203,6 +208,24 @@ export function DetalheReuniao({ id, aoExcluir }: Props) {
             )}
             {aviso && <span className="text-emerald-600 dark:text-emerald-400">· {aviso}</span>}
           </div>
+          {participantes.length > 0 && (
+            <div className="mt-2.5 flex flex-wrap items-center gap-1.5">
+              {participantes.map((p) => (
+                <span
+                  key={p.email ?? p.nome}
+                  title={[p.email, p.organizador ? 'organizador(a)' : null, p.resposta === 'recusado' ? 'recusou' : p.resposta === 'talvez' ? 'talvez' : null].filter(Boolean).join(' · ')}
+                  className={cn('rounded-full bg-muted px-2 py-0.5 text-xs', p.resposta === 'recusado' && 'text-muted-foreground line-through')}
+                >
+                  {p.nome}
+                </span>
+              ))}
+              {r.linkReuniao && (
+                <a href={r.linkReuniao} className="flex items-center gap-1 px-1 text-xs text-primary hover:underline" title={r.linkReuniao}>
+                  <ExternalLink className="size-3" /> link da chamada
+                </a>
+              )}
+            </div>
+          )}
         </div>
         {!gravandoEsta && (
           <Menu
@@ -213,6 +236,7 @@ export function DetalheReuniao({ id, aoExcluir }: Props) {
             )}
             itens={[
               { rotulo: 'Copiar transcrição', icone: Copy, aoClicar: copiar, desativado: r.falas.length === 0 },
+              { rotulo: r.eventoChave ? 'Trocar evento da agenda…' : 'Ligar a evento da agenda…', icone: CalendarDays, aoClicar: () => setLigando(true) },
               { rotulo: 'Transcrever de novo', icone: RotateCcw, aoClicar: () => window.api.reunioes.transcreverDeNovo(id), desativado: !r.temAudio || emAndamento },
               { rotulo: 'Abrir pasta do áudio', icone: FolderOpen, aoClicar: () => window.api.reunioes.abrirPasta(id), desativado: !r.temAudio },
               'separador',
@@ -298,6 +322,7 @@ export function DetalheReuniao({ id, aoExcluir }: Props) {
         </div>
       </div>
 
+      <LigarEvento aberto={ligando} reuniaoId={id} inicio={r.inicio} chaveAtual={r.eventoChave} aoFechar={() => setLigando(false)} />
       <Confirmar
         aberto={confirmar === 'reuniao'}
         titulo="Excluir reunião?"

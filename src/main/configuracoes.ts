@@ -1,7 +1,14 @@
 import type { Configuracoes, Tema } from '../shared/api'
 import { gravarConfig, lerConfig } from './db'
 
-const PADRAO: Configuracoes = { tema: 'sistema', backupDiarios: 7, backupSemanais: 4 }
+const PADRAO: Configuracoes = {
+  tema: 'sistema',
+  backupDiarios: 7,
+  backupSemanais: 4,
+  avisarReunioes: true,
+  minutosAviso: 1,
+  perguntarAoTerminar: true
+}
 const TEMAS: Tema[] = ['claro', 'escuro', 'sistema']
 
 const inteiro = (v: string | undefined, padrao: number, min: number, max: number) => {
@@ -14,7 +21,10 @@ export function obterConfiguracoes(): Configuracoes {
   return {
     tema: tema && TEMAS.includes(tema) ? tema : PADRAO.tema,
     backupDiarios: inteiro(lerConfig('backup.diarios'), PADRAO.backupDiarios, 1, 60),
-    backupSemanais: inteiro(lerConfig('backup.semanais'), PADRAO.backupSemanais, 0, 52)
+    backupSemanais: inteiro(lerConfig('backup.semanais'), PADRAO.backupSemanais, 0, 52),
+    avisarReunioes: (lerConfig('agenda.avisar') ?? '1') === '1',
+    minutosAviso: inteiro(lerConfig('agenda.minutosAviso'), PADRAO.minutosAviso, 0, 30),
+    perguntarAoTerminar: (lerConfig('agenda.perguntarAoTerminar') ?? '1') === '1'
   }
 }
 
@@ -24,5 +34,8 @@ export function salvarConfiguracoes(p: Partial<Configuracoes>): Configuracoes {
     gravarConfig('backup.diarios', String(inteiro(String(p.backupDiarios), 7, 1, 60)))
   if (p.backupSemanais !== undefined)
     gravarConfig('backup.semanais', String(inteiro(String(p.backupSemanais), 4, 0, 52)))
+  if (p.avisarReunioes !== undefined) gravarConfig('agenda.avisar', p.avisarReunioes ? '1' : '0')
+  if (p.minutosAviso !== undefined) gravarConfig('agenda.minutosAviso', String(inteiro(String(p.minutosAviso), 1, 0, 30)))
+  if (p.perguntarAoTerminar !== undefined) gravarConfig('agenda.perguntarAoTerminar', p.perguntarAoTerminar ? '1' : '0')
   return obterConfiguracoes()
 }

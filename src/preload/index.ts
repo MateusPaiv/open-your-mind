@@ -8,6 +8,7 @@ import {
   type NotasApi
 } from '../shared/api'
 import { METODOS_REUNIOES, type ReunioesApi } from '../shared/reunioes'
+import { METODOS_AGENDA, type AgendaApi } from '../shared/agenda'
 
 /** Monta um objeto { metodo: (...args) => invoke('area:metodo', ...args) } */
 function ponte<T>(area: string, metodos: readonly string[]): T {
@@ -38,6 +39,10 @@ const api: Api = {
 
   kanban: ponte<KanbanApi>('kanban', METODOS_KANBAN),
   notas: ponte<NotasApi>('notas', METODOS_NOTAS),
+  agenda: {
+    ...ponte<AgendaApi>('agenda', METODOS_AGENDA),
+    aoMudar: (cb) => ouvir<void>('agenda:mudou', () => cb())
+  },
   reunioes: {
     ...ponte<ReunioesApi>('reunioes', METODOS_REUNIOES),
     aoMudar: (cb) => ouvir<number>('reunioes:mudou', cb)

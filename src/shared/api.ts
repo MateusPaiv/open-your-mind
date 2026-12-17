@@ -16,6 +16,7 @@ import type {
   ResultadoBusca
 } from './tipos'
 import type { ReunioesApi } from './reunioes'
+import type { AgendaApi } from './agenda'
 
 export type Tema = 'claro' | 'escuro' | 'sistema'
 
@@ -42,6 +43,12 @@ export interface Configuracoes {
   tema: Tema
   backupDiarios: number
   backupSemanais: number
+  /** Avisar antes das reuniões da agenda */
+  avisarReunioes: boolean
+  /** Quantos minutos antes avisar */
+  minutosAviso: number
+  /** Perguntar se pode parar a gravação quando a reunião da agenda termina */
+  perguntarAoTerminar: boolean
 }
 
 export interface KanbanApi {
@@ -150,6 +157,7 @@ export interface Api {
 
   kanban: KanbanApi
   notas: NotasApi
+  agenda: AgendaApi & { aoMudar(cb: () => void): () => void }
   reunioes: ReunioesApi & { aoMudar(cb: (id: number) => void): () => void }
 
   /** Janela de entrada rápida */

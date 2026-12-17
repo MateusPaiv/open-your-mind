@@ -10,6 +10,8 @@ import { banco, sqliteAtual } from './db'
 import { falas, locutores, notas, reunioes } from './db/schema'
 import { cabecalhoWav, corrigirCabecalho, duracaoArquivo, lerAmostras, medidorDeVoz } from './audio'
 import { consultaFts, escaparHtml, notasApi, pastaEspecial } from './notas'
+import { eventoAgora, eventoPorChave, eventoPorId } from './agenda'
+import type { Participante } from '../shared/agenda'
 import { definirPastaModelos, ferramentas, statusTranscricao, transcreverCanal, type ResultadoCanal } from './transcritor'
 
 const CANAIS: Canal[] = ['eu', 'chamada']
@@ -56,7 +58,9 @@ function indexar(id: number): void {
     .join('\n')
   const db = sqliteAtual()
   db.prepare('DELETE FROM reunioes_fts WHERE rowid = ?').run(id)
-  db.prepare('INSERT INTO reunioes_fts (rowid, titulo, texto) VALUES (?, ?, ?)').run(id, r.titulo, texto)
+  // nomes dos participantes também entram na busca ("reuniões com a Ana")
+  const nomes = (JSON.parse(r.participantes) as Participante[]).map((p) => p.nome).join(' ')
+  db.prepare('INSERT INTO reunioes_fts (rowid, titulo, texto) VALUES (?, ?, ?)').run(id, `${r.titulo} ${nomes}`.trim(), texto)
 }
 
 function tituloPadrao(d: Date): string {
@@ -431,7 +435,10 @@ export const reunioesApi: ReunioesApi = {
       locutores: pessoas,
       idiomas: r.idiomas ? r.idiomas.split(',') : [],
       semSomDoSistema: r.semSomDoSistema,
-      bytesAudio
+      bytesAudio,
+      participantes: JSON.parse(r.participantes) as Participante[],
+      linkReuniao: r.linkReuniao,
+      eventoChave: r.eventoChave
     } satisfies Reuniao
   },
 
@@ -551,15 +558,27 @@ export const reunioesApi: ReunioesApi = {
 
   // ───── gravação ─────
 
-  async iniciarGravacao(semSomDoSistema) {
+  async iniciarGravacao(semSomDoSistema, eventoId) {
     const inicio = new Date()
     const pasta = nomePasta(inicio)
     mkdirSync(join(caminhos.audios, pasta), { recursive: true })
-    const titulo = tituloPadrao(inicio)
+    // reunião da agenda: título e participantes vêm do convite
+    const evento = eventoId ? eventoPorId(eventoId) : eventoAgora(inicio.getTime())
+    const titulo = evento?.titulo ?? tituloPadrao(inicio)
     const nota = await notasApi.criar(pastaEspecial('reunioes').id, titulo)
     const r = banco()
       .insert(reunioes)
-      .values({ titulo, inicio: inicio.toISOString(), pasta, status: 'gravando', notaId: nota.id, semSomDoSistema: !!semSomDoSistema })
+      .values({
+        titulo,
+        inicio: inicio.toISOString(),
+        pasta,
+        status: 'gravando',
+        notaId: nota.id,
+        semSomDoSistema: !!semSomDoSistema,
+        eventoChave: evento?.chave ?? null,
+        participantes: JSON.stringify(evento?.participantes ?? []),
+        linkReuniao: evento?.linkReuniao ?? null
+      })
       .returning()
       .get()
     const arquivos = {} as Record<Canal, { fd: number; bytes: number }>
@@ -573,6 +592,23 @@ export const reunioesApi: ReunioesApi = {
     indexar(r.id)
     aoMudar(r.id)
     return resumo(r)
+  },
+
+  async vincularEvento(id, eventoId) {
+    const r = linha(id)
+    if (eventoId === null) {
+      atualizar(id, { eventoChave: null, participantes: '[]', linkReuniao: null })
+      indexar(id)
+      return
+    }
+    const e = eventoPorId(eventoId)
+    if (!e) throw new Error('Evento não encontrado na agenda')
+    // título automático (ou o do evento anterior) passa a ser o do evento; título escrito por você fica
+    const tituloAnterior = r.eventoChave ? eventoPorChave(r.eventoChave)?.titulo : null
+    const automatico = /^Reunião de \d{2}\/\d{2} às \d{2}:\d{2}$/.test(r.titulo) || r.titulo === 'Teste de gravação' || r.titulo === tituloAnterior
+    atualizar(id, { eventoChave: e.chave, participantes: JSON.stringify(e.participantes), linkReuniao: e.linkReuniao })
+    if (automatico) await reunioesApi.renomear(id, e.titulo)
+    else indexar(id)
   },
 
   async bloco(id, canal, dados) {

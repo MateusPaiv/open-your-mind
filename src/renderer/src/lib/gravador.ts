@@ -20,7 +20,7 @@ export class Gravador {
   /** Chamado se o microfone for desconectado/bloqueado no meio */
   aoPerderMicrofone: (() => void) | null = null
 
-  async iniciar(): Promise<number> {
+  async iniciar(eventoId?: number | null): Promise<number> {
     const mic = await navigator.mediaDevices.getUserMedia({
       audio: { echoCancellation: true, noiseSuppression: true, autoGainControl: true, channelCount: 1 }
     })
@@ -59,7 +59,7 @@ export class Gravador {
     if (sistema && !this.semSomDoSistema) ligar('chamada', sistema)
 
     try {
-      const r = await window.api.reunioes.iniciarGravacao(this.semSomDoSistema)
+      const r = await window.api.reunioes.iniciarGravacao(this.semSomDoSistema, eventoId ?? null)
       this.id = r.id
     } catch (e) {
       this.liberar()

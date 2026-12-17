@@ -175,6 +175,11 @@ export const reunioes = sqliteTable(
     idiomas: text('idiomas'),
     semSomDoSistema: integer('sem_som_do_sistema', { mode: 'boolean' }).notNull().default(false),
     audioExcluido: integer('audio_excluido', { mode: 'boolean' }).notNull().default(false),
+    /** Evento da agenda ligado a esta reunião (chave do evento) */
+    eventoChave: text('evento_chave'),
+    /** Participantes copiados do evento (JSON), para não depender da agenda depois */
+    participantes: text('participantes').notNull().default('[]'),
+    linkReuniao: text('link_reuniao'),
     criadoEm: text('criado_em').notNull().$defaultFn(agora),
     atualizadoEm: text('atualizado_em').notNull().$defaultFn(agora)
   },
@@ -208,4 +213,44 @@ export const locutores = sqliteTable(
     nome: text('nome').notNull()
   },
   (t) => [primaryKey({ columns: [t.reuniaoId, t.numero] })]
+)
+
+// ───────────────────────── Agenda ─────────────────────────
+
+/** Agendas lidas pelo "endereço secreto no formato iCal" do Google Agenda (só leitura). */
+export const agendas = sqliteTable('agendas', {
+  id: integer('id').primaryKey({ autoIncrement: true }),
+  nome: text('nome').notNull(),
+  /** Endereço secreto: é como uma senha de leitura. Fica só no banco local. */
+  url: text('url').notNull(),
+  cor: text('cor').notNull().default('azul'),
+  ativa: integer('ativa', { mode: 'boolean' }).notNull().default(true),
+  ultimaSincronizacao: text('ultima_sincronizacao'),
+  erro: text('erro'),
+  criadoEm: text('criado_em').notNull().$defaultFn(agora)
+})
+
+/** Cada ocorrência de evento (repetições já expandidas), numa janela de semanas em volta de hoje. */
+export const eventos = sqliteTable(
+  'eventos',
+  {
+    id: integer('id').primaryKey({ autoIncrement: true }),
+    agendaId: integer('agenda_id')
+      .notNull()
+      .references(() => agendas.id, { onDelete: 'cascade' }),
+    /** uid do evento + início da ocorrência: identifica a mesma reunião entre sincronizações */
+    chave: text('chave').notNull(),
+    titulo: text('titulo').notNull(),
+    inicio: text('inicio').notNull(),
+    fim: text('fim').notNull(),
+    diaInteiro: integer('dia_inteiro', { mode: 'boolean' }).notNull().default(false),
+    local: text('local'),
+    /** Link do Google Meet (ou Zoom/Teams) encontrado no evento */
+    linkReuniao: text('link_reuniao'),
+    /** JSON: { nome, email, organizador, resposta }[] */
+    participantes: text('participantes').notNull().default('[]'),
+    /** Você recusou o convite */
+    recusado: integer('recusado', { mode: 'boolean' }).notNull().default(false)
+  },
+  (t) => [index('eventos_inicio_idx').on(t.inicio), index('eventos_chave_idx').on(t.agendaId, t.chave)]
 )

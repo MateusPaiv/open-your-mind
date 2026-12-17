@@ -16,7 +16,7 @@ const CORES = [
 ]
 export const corDe = (n: number) => CORES[n === 0 ? 0 : ((n - 1) % (CORES.length - 1)) + 1]
 
-function NomeEditavel({ nome, aoSalvar }: { nome: string; aoSalvar: (n: string) => void }) {
+function NomeEditavel({ nome, aoSalvar, sugestoes }: { nome: string; aoSalvar: (n: string) => void; sugestoes: string[] }) {
   const [editando, setEditando] = useState(false)
   const [valor, setValor] = useState(nome)
   useEffect(() => setValor(nome), [nome])
@@ -35,6 +35,8 @@ function NomeEditavel({ nome, aoSalvar }: { nome: string; aoSalvar: (n: string) 
   return (
     <input
       autoFocus
+      list="sugestoes-nomes"
+      placeholder={sugestoes.length ? 'Escolha ou digite' : undefined}
       value={valor}
       onChange={(e) => setValor(e.target.value)}
       onBlur={() => fim(true)}
@@ -42,7 +44,7 @@ function NomeEditavel({ nome, aoSalvar }: { nome: string; aoSalvar: (n: string) 
         if (e.key === 'Enter') fim(true)
         if (e.key === 'Escape') fim(false)
       }}
-      className="w-32 rounded border border-border bg-background px-1.5 py-0.5 text-sm outline-none focus:ring-2 focus:ring-primary/40"
+      className="w-40 rounded border border-border bg-background px-1.5 py-0.5 text-sm outline-none focus:ring-2 focus:ring-primary/40"
     />
   )
 }
@@ -69,19 +71,28 @@ export function Transcricao({ reuniao, tempoAtual, tocando, aoTocar, aoRenomearL
   if (reuniao.falas.length === 0)
     return <p className="py-10 text-center text-sm text-muted-foreground">Nenhuma fala reconhecida nesta gravação.</p>
 
+  // participantes do convite viram sugestões ao renomear "Pessoa 1"
+  const usados = new Set(reuniao.locutores.filter((l) => !l.automatico).map((l) => l.nome))
+  const sugestoes = reuniao.participantes.filter((p) => !p.eu && !usados.has(p.nome)).map((p) => p.nome)
+
   const contagem = new Map<number, number>()
   for (const f of reuniao.falas) contagem.set(f.locutor, (contagem.get(f.locutor) ?? 0) + 1)
 
   return (
     <div className="flex flex-col gap-5">
+      <datalist id="sugestoes-nomes">
+        {sugestoes.map((n) => (
+          <option key={n} value={n} />
+        ))}
+      </datalist>
       <div className="flex flex-wrap items-center gap-x-4 gap-y-2 rounded-lg bg-muted/60 px-3 py-2 text-sm">
-        <span className="text-xs text-muted-foreground">Quem falou</span>
+        <span className="text-xs text-muted-foreground">Quem falou{sugestoes.length > 0 && ' — clique no nome para trocar'}</span>
         {reuniao.locutores
           .filter((l) => contagem.has(l.numero))
           .map((l) => (
             <span key={l.numero} className={cn('flex items-center gap-1.5 font-medium', corDe(l.numero).texto)}>
               <span className={cn('size-2 rounded-full', corDe(l.numero).fundo)} />
-              {l.numero === 0 ? l.nome : <NomeEditavel nome={l.nome} aoSalvar={(n) => aoRenomearLocutor(l.numero, n)} />}
+              {l.numero === 0 ? l.nome : <NomeEditavel nome={l.nome} sugestoes={sugestoes} aoSalvar={(n) => aoRenomearLocutor(l.numero, n)} />}
               <span className="text-xs font-normal text-muted-foreground">{contagem.get(l.numero)}</span>
             </span>
           ))}
@@ -122,7 +133,10 @@ export function Transcricao({ reuniao, tempoAtual, tocando, aoTocar, aoRenomearL
 /** Texto para copiar e colar (ata, e-mail, outro assistente). */
 export function transcricaoComoTexto(r: Reuniao): string {
   const nomes = new Map(r.locutores.map((l) => [l.numero, l.nome]))
-  const linhas = [`${r.titulo} — ${new Date(r.inicio).toLocaleString('pt-BR', { dateStyle: 'short', timeStyle: 'short' })}`, '']
+  const linhas = [`${r.titulo} — ${new Date(r.inicio).toLocaleString('pt-BR', { dateStyle: 'short', timeStyle: 'short' })}`]
+  const convidados = r.participantes.filter((p) => p.resposta !== 'recusado').map((p) => p.nome)
+  if (convidados.length) linhas.push(`Participantes: ${convidados.join(', ')}`)
+  linhas.push('')
   for (const f of r.falas) linhas.push(`[${tempo(f.de / 1000)}] ${nomes.get(f.locutor)}: ${f.texto}`)
   return linhas.join('\n')
 }

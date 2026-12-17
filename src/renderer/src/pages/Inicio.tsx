@@ -1,10 +1,11 @@
 import { useEffect, useState } from 'react'
-import { ArrowRight, CalendarDays, FileText, Lightbulb, NotebookPen, Sparkles, Sun } from 'lucide-react'
+import { ArrowRight, CalendarDays, FileText, Lightbulb, NotebookPen, Sparkles, Sun, Video } from 'lucide-react'
 import type { CartaoSemana, NotaResumo } from '@shared/tipos'
 import type { InfoApp } from '@shared/api'
 import { Cabecalho } from '@/components/Cabecalho'
 import { Button } from '@/components/ui/button'
 import { Card, CardCabecalho, CardConteudo, CardDescricao, CardTitulo } from '@/components/ui/card'
+import { ProximasReunioes } from '@/components/ProximasReunioes'
 import { COR_PONTO } from '@/lib/cores'
 import { diasAte, rotuloDia, tempoRelativo } from '@/lib/datas'
 import { useNavegacao } from '@/lib/navegacao'
@@ -71,6 +72,20 @@ export function Inicio({ info }: { info: InfoApp }) {
             </CardCabecalho>
           </Card>
         )}
+
+        <Card>
+          <CardCabecalho className="flex-row items-center justify-between">
+            <CardTitulo className="flex items-center gap-2">
+              <Video className="size-4 text-primary" /> Próximas reuniões
+            </CardTitulo>
+            <button className="text-xs text-muted-foreground hover:text-foreground" onClick={() => navegar({ pagina: 'reunioes' })}>
+              Ver gravações →
+            </button>
+          </CardCabecalho>
+          <CardConteudo>
+            <ProximasReunioes />
+          </CardConteudo>
+        </Card>
 
         <div className="grid grid-cols-1 gap-4 lg:grid-cols-2">
           {/* Nota do dia */}

@@ -1,127 +1,207 @@
 # Open your mind
 
-App pessoal para **Reuniões, Kanban e Notas**, com tudo salvo no seu próprio computador.
+**Grave e transcreva suas reuniões, organize tarefas num Kanban e escreva notas, com tudo guardado no seu computador.**
 
-> Status: **Fase 3 concluída** — Agenda do Google, Reuniões (gravação, transcrição e separação de pessoas), Kanban e Notas. Próxima: "Quem é quem" (Fase 4).
+Um app de mesa (Mac e Windows) gratuito e de código aberto. Pense num Granola + Notion juntos, mas **sem nuvem**: nada do que você grava ou escreve sai da sua máquina.
 
-## O que já faz
+[![Licença MIT](https://img.shields.io/badge/licen%C3%A7a-MIT-7c3aed)](LICENSE)
+![Mac](https://img.shields.io/badge/Mac-funciona-16a34a)
+![Windows](https://img.shields.io/badge/Windows-em%20teste-f59e0b)
 
-**Kanban**
-- Quadros por projeto (o "Caixa de entrada" já vem pronto), com cor, arquivar e excluir
-- Colunas Ideias → Backlog → A fazer → Fazendo → Feito: renomear (duplo clique), reordenar arrastando, criar e excluir
-- Cartões com prazo, prioridade, etiquetas, checklist e descrição; arraste entre colunas
-- Filtros por texto, etiqueta, prioridade e prazo; cartões arquivados
-- Coluna "Feito" marca o cartão como concluído (configurável em qualquer coluna)
+> 🇺🇸 **In English:** Open your mind is a free, open-source desktop app (Electron) that records your meetings, transcribes them **locally** with whisper.cpp (Portuguese, Spanish and English), tells speakers apart, pulls titles and attendees from your Google Calendar, and includes a Kanban board and a notes editor. All data stays in a local SQLite file. The UI is in Brazilian Portuguese. Setup steps are below; they're the same commands in any language.
 
-**Notas**
-- Pastas e subpastas, notas fixadas, lixeira (30 dias)
-- Editor com títulos, listas, checklist, citação e links; salva sozinho
-- **Nota do dia** com modelo editável (Configurações)
-- Links entre notas digitando `[[` + "Mencionada em" no rodapé; renomear atualiza os links
-- `#etiquetas` no texto, busca que ignora acentos
+![Tela de uma reunião transcrita](docs/imagens/reuniao.png)
 
-**Início e barra do sistema**
-- Nota do dia, ideia rápida, **Minha semana** (prazos dos próximos 7 dias) e notas recentes
-- Ícone na barra do sistema: **Nova ideia…**, **Nota do dia**, **Minha semana**
+---
 
-**Reuniões**
-- **Gravar reunião** pela tela Reuniões ou pelo ícone na barra do sistema; o tempo aparece ao lado do ícone
-- Grava **você** (microfone) e **a chamada** (som do computador) separados — use fones
-- Continua gravando com a janela fechada; se o app fechar no meio, nada se perde
-- Ao parar, transcreve sozinho no seu computador (português, espanhol e inglês) e separa **Pessoa 1, Pessoa 2…** — dá para renomear
-- Player: clique no horário de uma fala para ouvir dali; velocidade até 2×
-- **Anotações** da reunião (viram uma nota em Notas → Reuniões, com `[[links]]`)
-- Busca em tudo o que foi dito; copiar transcrição; excluir só o áudio para liberar espaço
+## O que ele faz
 
-**Agenda (Google, só leitura)**
-- Conecta pelo **Endereço secreto no formato iCal** (Configurações → Agenda); atualiza a cada 5 min
-- **Próximas reuniões** no Início e na tela Reuniões, com **Entrar** (abre o Meet) e **Entrar e gravar**
-- A gravação pega sozinha o **título e os participantes** do evento do horário; dá para trocar ou desligar depois
-- Participantes viram sugestões ao renomear "Pessoa 1" e entram na busca ("reuniões com a Ana")
-- Aviso antes da reunião (clique = entrar e gravar) e aviso para parar a gravação quando a reunião passou do fim
+🎙️ **Reuniões**
+- Grava **você** (microfone) e **a chamada** (som do computador) em separado. Funciona com Google Meet, Zoom, Teams…
+- Ao parar, **transcreve sozinho no seu computador**: português, espanhol e inglês, sem internet.
+- Separa quem falou (**Pessoa 1, Pessoa 2…**), e você pode trocar pelos nomes de verdade.
+- Clique numa fala para ouvir daquele ponto. Busque em tudo o que já foi dito.
+- Cada reunião tem uma página de anotações.
 
-## Transcrição: o que cada máquina precisa
+📅 **Agenda do Google** (só leitura)
+- Mostra as próximas reuniões com o botão **Entrar e gravar**.
+- A gravação já ganha o **título e os participantes** do convite.
+- Avisa um pouco antes da reunião começar.
 
-Tudo roda no próprio computador, sem internet. No Mac:
+🗂️ **Kanban**
+- Quadros por projeto, com as colunas Ideias → Backlog → A fazer → Fazendo → Feito.
+- Cartões com prazo, prioridade, etiquetas e checklist. Arraste para mudar de coluna.
+
+📝 **Notas**
+- Pastas, **nota do dia**, `#etiquetas` e links entre notas digitando `[[`.
+- Salva sozinho. A busca ignora acentos.
+
+🔒 **Seus dados são seus**
+- Tudo fica numa pasta do seu computador (`dados/`), com **backup automático** todo dia.
+- Sem conta, sem servidor, sem anúncios, sem telemetria.
+
+| Início | Kanban | Notas |
+|---|---|---|
+| ![Início](docs/imagens/inicio.png) | ![Kanban](docs/imagens/kanban.png) | ![Notas](docs/imagens/notas.png) |
+
+---
+
+## Como baixar e instalar
+
+> Ainda não há instalador pronto (`.dmg` / `.exe`): por enquanto o app roda a partir do código. São alguns comandos, um de cada vez, e você só precisa fazer isso **uma vez**.
+
+### No Mac
+
+**1. Instale as ferramentas** (se ainda não tiver):
+- [Node.js](https://nodejs.org): baixe a versão **LTS** e instale como qualquer programa.
+- [Homebrew](https://brew.sh): copie o comando do site e cole no **Terminal**.
+
+**2. Baixe o app.** Escolha uma das opções:
+- **Sem Git:** clique no botão verde **Code → Download ZIP** aqui no GitHub e descompacte.
+- **Com Git:**
+  ```bash
+  git clone https://github.com/mateus649/open-your-mind.git
+  ```
+
+**3. Abra o Terminal na pasta do app** e rode, um de cada vez:
 
 ```bash
-brew install whisper-cpp
-npm run modelos
+cd open-your-mind
 ```
-
-`npm run modelos` baixa para a pasta `modelos/` (~620 MB, fora do Git): o modelo de transcrição, o detector de fala e os dois modelos de separação de pessoas. No Windows isso vem na Fase 7.
-
-Áudio ocupa ~115 MB por hora de reunião (dois canais). As gravações ficam em `dados/audios/`.
-
-**Permissões no Mac:** abra o app com `npm run abrir:mac` (não com `npm run dev`) para as permissões de microfone e de áudio do sistema ficarem no nome do app (*Electron*).
-
-## Como rodar
-
-Precisa do [Node.js](https://nodejs.org) 22 ou mais novo.
 
 ```bash
 npm install
+```
+
+```bash
+brew install whisper-cpp
+```
+
+```bash
+npm run modelos
+```
+
+O `npm run modelos` baixa os modelos de transcrição (**~620 MB**, uma vez só).
+
+**4. Abra o app:**
+
+```bash
+npm run abrir:mac
+```
+
+**5. Na primeira gravação**, o Mac pede duas permissões: **Microfone** e **Gravação de Tela e Áudio do Sistema** (para ouvir a chamada). Elas aparecem com o nome **Electron**. Permita as duas, feche e abra o app de novo.
+
+> Para abrir nas próximas vezes, basta repetir o passo 4 dentro da pasta do app.
+
+### No Windows
+
+O app foi feito para rodar no Windows também, mas **ainda está em teste lá**, principalmente a gravação e a transcrição. Se algo não funcionar, abra uma [issue](https://github.com/mateus649/open-your-mind/issues).
+
+1. Instale o [Node.js](https://nodejs.org) (versão **LTS**).
+2. Baixe o app (**Code → Download ZIP**) e descompacte.
+3. Abra o **PowerShell** na pasta do app e rode:
+
+```bash
+npm install
+```
+
+```bash
 npm run dev
 ```
 
-Na primeira vez, o Electron baixa o próprio executável. Se o `npm` avisar sobre scripts de instalação bloqueados, rode:
+---
 
-```bash
-npm install-scripts approve esbuild better-sqlite3 electron-winstaller
-```
+## Primeiros passos
+
+1. **Conecte sua agenda** em **Configurações → Agenda**. O app mostra o passo a passo para copiar o *Endereço secreto no formato iCal* do Google Agenda.
+2. **Grave uma reunião.** Entre na chamada e clique em **Gravar reunião**, ou em **Entrar e gravar** na lista de próximas reuniões. Também dá para gravar pelo ícone na barra do sistema.
+3. **Use fones de ouvido**, para a sua voz não se misturar com a dos outros.
+4. Ao parar, a transcrição aparece em alguns minutos. Clique em **Pessoa 1** para trocar pelo nome.
+
+> ⚖️ **Avise as pessoas antes de gravar.** Em muitos lugares (e em muitas empresas) gravar sem consentimento não é permitido.
+
+---
 
 ## Onde ficam os seus dados
 
 ```
 open-your-mind/
-├── dados/        ← seus dados (banco.db + áudios). NUNCA vai para o GitHub
-└── backups/      ← backups automáticos. NUNCA vai para o GitHub
+├── dados/      ← tudo seu: banco de dados (banco.db) e áudios das reuniões
+└── backups/    ← backups automáticos
 ```
 
-- Rodando da pasta do projeto (`npm run dev`), os dados ficam **dentro dela**.
-- Com o app instalado (`.dmg` / `.exe`), ele pergunta no primeiro uso onde criar essas pastas.
+- **Nunca vão para o GitHub:** essas pastas estão no `.gitignore`, e uma trava bloqueia o commit se alguém tentar adicioná-las à força.
+- **Backups:** um por dia (guarda 7), um por semana (guarda 4), ao fechar o app, e quando você clicar em **Fazer backup agora**. Para restaurar, use **Configurações → Backups**.
+- **Levar para outro computador:** feche o app (barra do sistema → **Sair**), copie a pasta `dados/` e abra o app no outro computador.
+- **Espaço:** cada hora de reunião ocupa ~115 MB de áudio. Se quiser liberar espaço, dá para apagar só o áudio e manter a transcrição.
 
-### Levar para outro computador
-1. Feche o app (inclusive pelo ícone na barra do sistema → **Sair**).
-2. Copie a pasta `dados/` (e, se quiser, `backups/`) para o outro computador.
-3. Abra o app lá. Se a versão for mais nova, o formato dos dados é atualizado sozinho.
+---
 
-### Proteção contra envio ao GitHub
-- `dados/`, `backups/` e arquivos `.db` estão no `.gitignore`.
-- Uma trava (`.githooks/pre-commit`) **bloqueia o commit** se algum desses arquivos for adicionado à força. Ela é ativada sozinha no `npm install`.
-- O app mostra um aviso no topo se encontrar dados rastreados pelo Git.
+## Perguntas frequentes
 
-## Backups
-- **Diário** (guarda 7) e **semanal** (guarda 4), quantidades ajustáveis em Configurações.
-- **Ao fechar** o app (guarda 3).
-- **Manual**, pelo botão "Fazer backup agora" (nunca é apagado).
-- **Restaurar**: Configurações → Backups → "Restaurar este". Antes, o estado atual é guardado como "Antes de restaurar".
+**Precisa de internet?**
+Só para baixar os modelos (uma vez) e para ler a agenda do Google. A transcrição é 100% local.
 
-## Comandos
+**Funciona com Zoom / Teams?**
+Sim: o app grava o som do computador, seja qual for o programa da chamada. A ligação com a agenda é testada com o Google Agenda.
+
+**Quanto tempo demora a transcrição?**
+Depende do computador. Num Mac com chip M, costuma levar alguns minutos para cada hora de reunião. A transcrição roda em segundo plano e você pode continuar usando o app.
+
+**O "Endereço secreto" da agenda é seguro?**
+Ele funciona como uma senha de leitura. Fica guardado só no seu `banco.db`. Se vazar, use **Redefinir** no Google Agenda e cole o novo no app.
+
+**Deu erro no `npm install` falando de scripts bloqueados.**
+Rode o comando abaixo e depois `npm install` de novo:
+
+```bash
+npm install-scripts approve esbuild better-sqlite3 electron-winstaller
+```
+
+---
+
+## O que vem por aí
+
+- [x] Kanban e Notas
+- [x] Gravação, transcrição local e separação de pessoas
+- [x] Agenda do Google
+- [ ] **Quem é quem**: dar nome às vozes de uma vez
+- [ ] **Resumo** da reunião com um prompt que você edita
+- [ ] Exportar e importar
+- [ ] Windows completo e instaladores prontos
+- [ ] Ata da reunião e lembrar das vozes de quem já apareceu
+
+---
+
+## Quer ajudar?
+
+Ideias, bugs e pull requests são bem-vindos. Abra uma [issue](https://github.com/mateus649/open-your-mind/issues).
+
+- **[CLAUDE.md](CLAUDE.md)** explica, em linguagem simples, como o código está organizado e as regras do projeto. Serve para pessoas e para o Claude Code.
+- Comandos do dia a dia:
 
 | Comando | O que faz |
 |---|---|
-| `npm run dev` | Abre o app em modo desenvolvimento |
+| `npm run dev` | Abre o app em modo desenvolvimento (recarrega sozinho) |
+| `npm run abrir:mac` | Compila e abre o app no Mac mantendo as permissões de áudio |
 | `npm run typecheck` | Confere os tipos do código |
 | `npm run build` | Compila o app |
-| `npm run dist:mac` / `npm run dist:win` | Gera o instalador (`dist/`) |
-| `npm run db:gerar` | Gera migração depois de mudar `src/main/db/schema.ts` |
-| `npm run icones` | Regera os ícones em `resources/` |
+| `npm run db:gerar` | Cria a migração depois de mudar `src/main/db/schema.ts` |
+| `npm run modelos` | Baixa os modelos de transcrição para `modelos/` |
+| `npm run dist:mac` / `dist:win` | Gera o instalador em `dist/` |
 
-## Estrutura do código
+**Feito com:** Electron · React · TypeScript · Tailwind CSS · SQLite (better-sqlite3) · Drizzle ORM · Tiptap · dnd-kit · electron-vite.
 
-```
-src/
-├── main/        processo principal: janela, barra do sistema, banco, backups
-│   ├── db/      tabelas (schema.ts) e acesso ao SQLite
-│   ├── caminhos.ts      onde ficam dados/ e backups/
-│   ├── backup.ts        backup automático e restauração
-│   └── protecao-git.ts  aviso se dados estiverem no Git
-├── preload/     ponte segura entre a janela e o processo principal
-├── renderer/    interface (React + Tailwind)
-└── shared/      tipos usados pelos dois lados
-drizzle/         migrações do banco (vão junto com o app)
-```
+## Créditos
 
-## Tecnologias
-Electron · TypeScript · React · Tailwind CSS · SQLite (better-sqlite3) · Drizzle ORM · electron-vite · electron-builder
+A transcrição e a separação de vozes usam projetos abertos incríveis:
+[whisper.cpp](https://github.com/ggml-org/whisper.cpp) (MIT) com os modelos Whisper da OpenAI (MIT) ·
+[Silero VAD](https://github.com/snakers4/silero-vad) (MIT) ·
+[sherpa-onnx](https://github.com/k2-fsa/sherpa-onnx) (Apache-2.0) ·
+[pyannote segmentation 3.0](https://huggingface.co/pyannote/segmentation-3.0) (MIT) ·
+[3D-Speaker](https://github.com/modelscope/3D-Speaker) (Apache-2.0) ·
+[ical.js](https://github.com/kewisch/ical.js) (MPL-2.0).
+
+## Licença
+
+[MIT](LICENSE): pode usar, copiar, mudar e distribuir, inclusive para uso comercial, mantendo o aviso de licença.

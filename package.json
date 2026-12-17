@@ -2,7 +2,13 @@
   "name": "open-your-mind",
   "productName": "Open your mind",
   "version": "0.1.0",
-  "description": "Reuniões, Kanban e Notas — tudo no seu computador.",
+  "description": "Reuniões transcritas, Agenda, Kanban e Notas — tudo no seu computador.",
+  "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/mateus649/open-your-mind.git"
+  },
+  "homepage": "https://github.com/mateus649/open-your-mind#readme",
   "private": true,
   "main": "./out/main/index.js",
   "scripts": {
@@ -63,5 +69,5 @@
     "better-sqlite3@13.2.0": true,
     "electron-winstaller@5.4.0": true
   },
-  "author": ""
+  "author": "Mateus Paiva"
 }

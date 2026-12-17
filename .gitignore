@@ -19,3 +19,8 @@ Thumbs.db
 
 # Modelos de transcrição (baixados em cada máquina)
 modelos/
+
+# Segredos e configurações locais
+.env
+.env.*
+.claude/settings.local.json

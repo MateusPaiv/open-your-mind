@@ -6,6 +6,7 @@ export interface Destino {
   quadroId?: number
   cartaoId?: number
   notaId?: number
+  reuniaoId?: number
   /** muda a cada navegação, para a página reagir mesmo indo ao mesmo lugar */
   vez?: number
 }

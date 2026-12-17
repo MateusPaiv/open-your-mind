@@ -1,4 +1,4 @@
-import { app, BrowserWindow, ipcMain, nativeTheme, shell, dialog } from 'electron'
+import { app, BrowserWindow, ipcMain, nativeTheme, protocol, shell, dialog } from 'electron'
 import { existsSync } from 'node:fs'
 import { join } from 'node:path'
 import type { Configuracoes, InfoApp, Navegacao } from '../shared/api'
@@ -8,15 +8,23 @@ import { abrirBanco, fecharBanco, gravarConfig, lerConfig } from './db'
 import { obterConfiguracoes, salvarConfiguracoes } from './configuracoes'
 import { Backups } from './backup'
 import { verificarDadosNoGit } from './protecao-git'
-import { criarBandeja } from './bandeja'
+import { criarBandeja, estadoGravacaoNaBandeja } from './bandeja'
 import { kanban, prepararKanban } from './kanban'
 import { notasApi, prepararNotas } from './notas'
 import { abrirEntradaRapida, fecharEntradaRapida } from './entrada-rapida'
-import { fecharGravacoesAbertas, gravacao, prepararGravacao, raizDoApp } from './gravacao'
-import { METODOS_GRAVACAO } from '../shared/gravacao'
+import { estaGravando, fecharGravacoesAbertas, prepararReunioes, reunioesApi } from './reunioes'
+import { METODOS_REUNIOES } from '../shared/reunioes'
 import { capturarSeSolicitado } from './captura'
 
 app.setName('Open your mind')
+
+// Áudios das reuniões servidos ao player (precisa ser registrado antes do app ficar pronto)
+protocol.registerSchemesAsPrivileged([
+  { scheme: 'oym-audio', privileges: { standard: true, secure: true, stream: true, supportFetchAPI: true } }
+])
+
+/** Onde ficam os modelos de transcrição: pasta do projeto (desenvolvimento) ou dados do app (instalado). */
+const pastaModelos = () => join(app.isPackaged ? app.getPath('userData') : app.getAppPath(), 'modelos')
 
 let janela: BrowserWindow | null = null
 let saindo = false
@@ -59,7 +67,12 @@ async function iniciar(): Promise<void> {
     avisoGit: await verificarDadosNoGit(caminhos.base)
   }
 
-  prepararGravacao(caminhos, raizDoApp())
+  prepararReunioes(caminhos, pastaModelos(), {
+    mudou: (id) => {
+      for (const w of BrowserWindow.getAllWindows()) w.webContents.send('reunioes:mudou', id)
+    },
+    estadoGravacao: (g) => estadoGravacaoNaBandeja(g)
+  })
   registrarIpc()
   criarJanela()
   criarBandeja({
@@ -70,6 +83,7 @@ async function iniciar(): Promise<void> {
       navegar({ pagina: 'notas', notaId: nota.id })
     },
     minhaSemana: () => navegar({ pagina: 'inicio' }),
+    alternarGravacao,
     sair
   })
 }
@@ -85,6 +99,21 @@ function navegar(n: Navegacao): void {
   const enviar = () => janela?.webContents.send('navegar', n)
   if (janela?.webContents.isLoading()) janela.webContents.once('did-finish-load', enviar)
   else enviar()
+}
+
+/** Liga/desliga a gravação pela barra do sistema. A captura acontece na janela (mesmo escondida). */
+function alternarGravacao(): void {
+  if (!janela) criarJanela()
+  const executar = () =>
+    // "true" = conta como clique do usuário (necessário para capturar o som do sistema)
+    janela?.webContents
+      .executeJavaScript('window.__oymAlternarGravacao ? window.__oymAlternarGravacao() : "O app ainda está abrindo"', true)
+      .then((erro: string | null) => {
+        if (erro) navegar({ pagina: 'reunioes' }) // mostra o motivo na tela de Reuniões
+      })
+      .catch(() => navegar({ pagina: 'reunioes' }))
+  if (janela?.webContents.isLoading()) janela.webContents.once('did-finish-load', () => setTimeout(executar, 300))
+  else executar()
 }
 
 function avisarMudanca(area: 'kanban' | 'notas'): void {
@@ -108,7 +137,9 @@ function criarJanela(): void {
       preload: join(__dirname, '../preload/index.js'),
       contextIsolation: true,
       nodeIntegration: false,
-      sandbox: true
+      sandbox: true,
+      // continua gravando com a janela escondida na barra do sistema
+      backgroundThrottling: false
     }
   })
 
@@ -161,6 +192,17 @@ function aplicarTema(c: Configuracoes): void {
 }
 
 function sair(): void {
+  if (estaGravando()) {
+    const r = dialog.showMessageBoxSync({
+      type: 'warning',
+      buttons: ['Parar e sair', 'Continuar gravando'],
+      defaultId: 1,
+      cancelId: 1,
+      message: 'Uma reunião está sendo gravada',
+      detail: 'O que já foi gravado fica salvo e será transcrito quando você abrir o app de novo.'
+    })
+    if (r !== 0) return
+  }
   saindo = true
   app.quit()
 }
@@ -207,6 +249,7 @@ function registrarIpc(): void {
     prepararDados()
     avisarMudanca('kanban')
     avisarMudanca('notas')
+    for (const w of BrowserWindow.getAllWindows()) w.webContents.send('reunioes:mudou', 0)
   })
   ipcMain.handle('pasta:dados', () => shell.openPath(caminhos.dados).then(() => undefined))
   ipcMain.handle('pasta:backups', () => shell.openPath(caminhos.backups).then(() => undefined))
@@ -225,12 +268,9 @@ function registrarIpc(): void {
     ipcMain.handle(`notas:${m}`, (_e, ...args) => fn(...args))
   }
 
-  // Teste de gravação
-  for (const m of METODOS_GRAVACAO) {
-    ipcMain.handle(`gravacao:${m}`, (e, ...args) => {
-      if (m === 'transcrever') return gravacao.transcrever(String(args[0]), BrowserWindow.fromWebContents(e.sender))
-      return (gravacao[m] as (...a: unknown[]) => unknown)(...args)
-    })
+  for (const m of METODOS_REUNIOES) {
+    const fn = reunioesApi[m] as (...a: unknown[]) => Promise<unknown>
+    ipcMain.handle(`reunioes:${m}`, (_e, ...args) => fn(...args))
   }
 
   ipcMain.handle('entrada-rapida:fechar', () => fecharEntradaRapida())

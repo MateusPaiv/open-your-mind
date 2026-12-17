@@ -1,5 +1,6 @@
 import { PanelLeftClose, PanelLeftOpen } from 'lucide-react'
 import { cn } from '@/lib/utils'
+import { IndicadorGravacao } from './IndicadorGravacao'
 import { PAGINAS, PAGINA_CONFIG, type IdPagina, type Pagina } from '@/paginas'
 
 interface Props {
@@ -73,6 +74,7 @@ export function BarraLateral({ atual, aoNavegar, recolhida, aoRecolher, mac }: P
         {PAGINAS.map(item)}
       </nav>
 
+      <IndicadorGravacao recolhida={recolhida} />
       <div className="border-t border-border p-3">{item(PAGINA_CONFIG)}</div>
     </aside>
   )

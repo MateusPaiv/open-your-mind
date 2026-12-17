@@ -6,6 +6,10 @@ directories:
 files:
   - out/**
   - package.json
+# bibliotecas nativas (banco e separação de vozes) precisam ficar fora do pacote compactado
+asarUnpack:
+  - "**/node_modules/better-sqlite3/**"
+  - "**/node_modules/sherpa-onnx-*/**"
 extraResources:
   - from: drizzle
     to: drizzle
@@ -16,6 +20,9 @@ mac:
   target: dmg
   category: public.app-category.productivity
   icon: resources/icon.png
+  extendInfo:
+    NSMicrophoneUsageDescription: Gravar a sua voz nas reuniões.
+    NSAudioCaptureUsageDescription: Gravar o som da chamada nas reuniões.
 win:
   target: nsis
   icon: resources/icon.png

@@ -51,6 +51,15 @@ function desindexar(id: number): void {
   sqliteAtual().prepare('DELETE FROM notas_fts WHERE rowid = ?').run(id)
 }
 
+/** Pasta especial criada pelo app ("diario", "reunioes"): não pode ser excluída. */
+export function pastaEspecial(especial: 'diario' | 'reunioes'): Pasta {
+  const db = banco()
+  const p = db.select().from(pastas).where(eq(pastas.especial, especial)).get()
+  if (p) return p
+  const nome = especial === 'diario' ? 'Diário' : 'Reuniões'
+  return db.insert(pastas).values({ nome, especial, posicao: especial === 'diario' ? 0 : 0.5 }).returning().get()
+}
+
 function pastaDiario(): Pasta {
   const db = banco()
   const p = db.select().from(pastas).where(eq(pastas.especial, 'diario')).get()
@@ -82,7 +91,7 @@ function idsDescendentes(raiz: number): number[] {
 }
 
 /** Transforma o texto digitado numa consulta de busca segura ("palavra"* para cada termo). */
-function consultaFts(textoBusca: string): string | null {
+export function consultaFts(textoBusca: string): string | null {
   const termos = textoBusca
     .normalize('NFC')
     .split(/[^\p{L}\p{N}]+/u)
@@ -91,7 +100,7 @@ function consultaFts(textoBusca: string): string | null {
   return termos.length ? termos.map((t) => `"${t}"*`).join(' ') : null
 }
 
-const escaparHtml = (s: string) =>
+export const escaparHtml = (s: string) =>
   s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;')
 
 export const notasApi: NotasApi = {

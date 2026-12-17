@@ -150,3 +150,62 @@ export const notasEtiquetas = sqliteTable(
   },
   (t) => [primaryKey({ columns: [t.notaId, t.etiqueta] }), index('notas_etiquetas_idx').on(t.etiqueta)]
 )
+
+// ───────────────────────── Reuniões ─────────────────────────
+
+export const reunioes = sqliteTable(
+  'reunioes',
+  {
+    id: integer('id').primaryKey({ autoIncrement: true }),
+    titulo: text('titulo').notNull(),
+    /** Início da gravação (ISO) */
+    inicio: text('inicio').notNull(),
+    duracaoSeg: integer('duracao_seg').notNull().default(0),
+    /** Pasta dos áudios, relativa a dados/audios */
+    pasta: text('pasta').notNull(),
+    status: text('status', { enum: ['gravando', 'na_fila', 'transcrevendo', 'transcrita', 'erro'] })
+      .notNull()
+      .default('gravando'),
+    progresso: integer('progresso').notNull().default(0),
+    etapa: text('etapa'),
+    erro: text('erro'),
+    /** Nota com as anotações da reunião (pasta "Reuniões") */
+    notaId: integer('nota_id').references(() => notas.id, { onDelete: 'set null' }),
+    /** Idiomas detectados, separados por vírgula */
+    idiomas: text('idiomas'),
+    semSomDoSistema: integer('sem_som_do_sistema', { mode: 'boolean' }).notNull().default(false),
+    audioExcluido: integer('audio_excluido', { mode: 'boolean' }).notNull().default(false),
+    criadoEm: text('criado_em').notNull().$defaultFn(agora),
+    atualizadoEm: text('atualizado_em').notNull().$defaultFn(agora)
+  },
+  (t) => [index('reunioes_inicio_idx').on(t.inicio)]
+)
+
+/** Cada trecho falado. locutor 0 = você (microfone); 1, 2, 3... = pessoas da chamada */
+export const falas = sqliteTable(
+  'falas',
+  {
+    id: integer('id').primaryKey({ autoIncrement: true }),
+    reuniaoId: integer('reuniao_id')
+      .notNull()
+      .references(() => reunioes.id, { onDelete: 'cascade' }),
+    de: integer('de').notNull(),
+    ate: integer('ate').notNull(),
+    locutor: integer('locutor').notNull(),
+    texto: text('texto').notNull()
+  },
+  (t) => [index('falas_reuniao_idx').on(t.reuniaoId, t.de)]
+)
+
+/** Nomes dados às pessoas de cada reunião ("Pessoa 1" → "Ana") */
+export const locutores = sqliteTable(
+  'reunioes_locutores',
+  {
+    reuniaoId: integer('reuniao_id')
+      .notNull()
+      .references(() => reunioes.id, { onDelete: 'cascade' }),
+    numero: integer('numero').notNull(),
+    nome: text('nome').notNull()
+  },
+  (t) => [primaryKey({ columns: [t.reuniaoId, t.numero] })]
+)

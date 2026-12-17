@@ -12,7 +12,10 @@ export function capturarSeSolicitado(janela: BrowserWindow, sair: () => void): v
     setTimeout(async () => {
       // OYM_JS: comando opcional para preparar a tela antes da foto (ex.: clicar em algo)
       if (process.env.OYM_JS) {
-        await janela.webContents.executeJavaScript(process.env.OYM_JS).catch(() => {})
+        await janela.webContents
+          .executeJavaScript(process.env.OYM_JS)
+          .then((r) => r !== undefined && console.log('OYM_JS resultado:', JSON.stringify(r)))
+          .catch((e) => console.log('OYM_JS erro:', String(e?.message ?? e)))
         await new Promise((r) => setTimeout(r, 1200))
       }
       const img = await janela.webContents.capturePage()

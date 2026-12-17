@@ -2,7 +2,7 @@
 
 App pessoal para **Reuniões, Kanban e Notas**, com tudo salvo no seu próprio computador.
 
-> Status: **Fase 1 concluída** — Kanban e Notas funcionando. Reuniões chegam nas próximas fases.
+> Status: **Fase 2 concluída** — Reuniões (gravação, transcrição e separação de pessoas), Kanban e Notas. Agenda chega na Fase 3.
 
 ## O que já faz
 
@@ -24,19 +24,29 @@ App pessoal para **Reuniões, Kanban e Notas**, com tudo salvo no seu próprio c
 - Nota do dia, ideia rápida, **Minha semana** (prazos dos próximos 7 dias) e notas recentes
 - Ícone na barra do sistema: **Nova ideia…**, **Nota do dia**, **Minha semana**
 
-## Teste de gravação (Fase 2, experimental)
+**Reuniões**
+- **Gravar reunião** pela tela Reuniões ou pelo ícone na barra do sistema; o tempo aparece ao lado do ícone
+- Grava **você** (microfone) e **a chamada** (som do computador) separados — use fones
+- Continua gravando com a janela fechada; se o app fechar no meio, nada se perde
+- Ao parar, transcreve sozinho no seu computador (português, espanhol e inglês) e separa **Pessoa 1, Pessoa 2…** — dá para renomear
+- Player: clique no horário de uma fala para ouvir dali; velocidade até 2×
+- **Anotações** da reunião (viram uma nota em Notas → Reuniões, com `[[links]]`)
+- Busca em tudo o que foi dito; copiar transcrição; excluir só o áudio para liberar espaço
 
-Na tela **Reuniões** dá para gravar uma chamada (seu microfone + som do computador, em arquivos separados) e transcrever no próprio computador, sem internet — português, espanhol e inglês.
+## Transcrição: o que cada máquina precisa
 
-Para a transcrição, cada máquina precisa de:
+Tudo roda no próprio computador, sem internet. No Mac:
 
 ```bash
-brew install whisper-cpp          # no Windows: baixar o whisper.cpp (vem na Fase 7)
-mkdir -p modelos && curl -L -o modelos/ggml-large-v3-turbo-q5_0.bin \
-  https://huggingface.co/ggerganov/whisper.cpp/resolve/main/ggml-large-v3-turbo-q5_0.bin
+brew install whisper-cpp
+npm run modelos
 ```
 
-A pasta `modelos/` (~574 MB) fica fora do Git. As gravações ficam em `dados/audios/testes/`.
+`npm run modelos` baixa para a pasta `modelos/` (~620 MB, fora do Git): o modelo de transcrição, o detector de fala e os dois modelos de separação de pessoas. No Windows isso vem na Fase 7.
+
+Áudio ocupa ~115 MB por hora de reunião (dois canais). As gravações ficam em `dados/audios/`.
+
+**Permissões no Mac:** abra o app com `npm run abrir:mac` (não com `npm run dev`) para as permissões de microfone e de áudio do sistema ficarem no nome do app (*Electron*).
 
 ## Como rodar
 

@@ -15,7 +15,7 @@ import type {
   QuadroCompleto,
   ResultadoBusca
 } from './tipos'
-import type { GravacaoApi } from './gravacao'
+import type { ReunioesApi } from './reunioes'
 
 export type Tema = 'claro' | 'escuro' | 'sistema'
 
@@ -132,6 +132,7 @@ export type Navegacao =
   | { pagina: 'inicio' | 'kanban' | 'notas' | 'reunioes' | 'configuracoes' }
   | { pagina: 'notas'; notaId: number }
   | { pagina: 'kanban'; quadroId: number; cartaoId?: number }
+  | { pagina: 'reunioes'; reuniaoId: number }
 
 export interface Api {
   info(): Promise<InfoApp>
@@ -149,7 +150,7 @@ export interface Api {
 
   kanban: KanbanApi
   notas: NotasApi
-  gravacao: GravacaoApi & { aoProgresso(cb: (p: { id: string; pct: number }) => void): () => void }
+  reunioes: ReunioesApi & { aoMudar(cb: (id: number) => void): () => void }
 
   /** Janela de entrada rápida */
   entradaRapida: { fechar(): Promise<void> }

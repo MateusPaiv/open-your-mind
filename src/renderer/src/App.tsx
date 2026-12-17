@@ -10,7 +10,7 @@ import { Kanban } from '@/pages/kanban/Kanban'
 import { Notas } from '@/pages/notas/Notas'
 import { Configuracoes } from '@/pages/Configuracoes'
 import { EntradaRapida } from '@/pages/EntradaRapida'
-import { Reunioes } from '@/pages/Reunioes'
+import { Reunioes } from '@/pages/reunioes/Reunioes'
 
 const paginaInicial = (): IdPagina => {
   const h = window.location.hash.slice(1) as IdPagina

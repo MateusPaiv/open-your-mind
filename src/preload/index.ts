@@ -7,7 +7,7 @@ import {
   type Navegacao,
   type NotasApi
 } from '../shared/api'
-import { METODOS_GRAVACAO, type GravacaoApi } from '../shared/gravacao'
+import { METODOS_REUNIOES, type ReunioesApi } from '../shared/reunioes'
 
 /** Monta um objeto { metodo: (...args) => invoke('area:metodo', ...args) } */
 function ponte<T>(area: string, metodos: readonly string[]): T {
@@ -38,9 +38,9 @@ const api: Api = {
 
   kanban: ponte<KanbanApi>('kanban', METODOS_KANBAN),
   notas: ponte<NotasApi>('notas', METODOS_NOTAS),
-  gravacao: {
-    ...ponte<GravacaoApi>('gravacao', METODOS_GRAVACAO),
-    aoProgresso: (cb) => ouvir<{ id: string; pct: number }>('gravacao:progresso', cb)
+  reunioes: {
+    ...ponte<ReunioesApi>('reunioes', METODOS_REUNIOES),
+    aoMudar: (cb) => ouvir<number>('reunioes:mudou', cb)
   },
 
   entradaRapida: { fechar: () => ipcRenderer.invoke('entrada-rapida:fechar') },

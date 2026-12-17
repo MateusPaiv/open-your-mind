@@ -4,7 +4,17 @@ import react from '@vitejs/plugin-react'
 import tailwindcss from '@tailwindcss/vite'
 
 export default defineConfig({
-  main: {},
+  main: {
+    build: {
+      rollupOptions: {
+        input: {
+          index: resolve('src/main/index.ts'),
+          // processo à parte para separar as pessoas da chamada
+          locutores: resolve('src/main/locutores-processo.ts')
+        }
+      }
+    }
+  },
   preload: {},
   renderer: {
     resolve: {

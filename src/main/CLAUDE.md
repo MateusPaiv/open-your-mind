@@ -11,7 +11,7 @@ Roda em Node, dentro do Electron. Aqui fica tudo o que mexe com disco, banco, á
 | `db/schema.ts` | As tabelas do banco (Drizzle) |
 | `db/index.ts` | Abre o SQLite e roda as migrações |
 | `kanban.ts`, `notas.ts` | Regras do Kanban e das Notas |
-| `reunioes.ts` | Gravação (recebe pedaços de áudio da tela), fila de transcrição, falas, busca |
+| `reunioes.ts` | Gravação (recebe pedaços de áudio da tela), fila de transcrição, falas, busca, "Quem é quem" (dar nome, juntar pessoas, trocar quem disse) |
 | `transcritor.ts` | Chama o whisper.cpp: detecta onde há fala, transcreve e devolve palavras com horário |
 | `locutores-processo.ts` | Separa quem falou (sherpa-onnx). Roda **num processo à parte** para não travar o app |
 | `audio.ts` | Ler e escrever arquivos WAV (16 kHz, mono) |

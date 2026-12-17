@@ -67,7 +67,7 @@ Variáveis de ambiente para testes (`OYM_CAPTURA` e `OYM_JS` só funcionam em de
 - `OYM_CAPTURA=/tmp/tela.png`: abre, tira uma foto da janela e fecha.
 - `OYM_JS="..."`: roda um código na tela antes da foto. O resultado aparece no terminal.
 
-O app só abre **uma cópia por vez** (a versão do npm e a instalada em Aplicativos contam como a mesma): feche o app antes de rodar uma captura.
+O app só abre **uma cópia por vez**. Com `OYM_PASTA_BASE`, a cópia de teste usa outra pasta interna (`.app-interno` dentro da pasta de teste), então dá para testar **sem fechar** o app que a pessoa está usando. Sem `OYM_PASTA_BASE`, feche o app antes.
 
 **App instalado:** ele lembra onde ficam os dados em `~/Library/Application Support/Open your mind/onde-estao-os-dados.json` e procura os modelos em `modelos/` ao lado de `dados/`.
 

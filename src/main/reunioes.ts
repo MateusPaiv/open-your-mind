@@ -59,8 +59,51 @@ function indexar(id: number): void {
   const db = sqliteAtual()
   db.prepare('DELETE FROM reunioes_fts WHERE rowid = ?').run(id)
   // nomes dos participantes também entram na busca ("reuniões com a Ana")
-  const nomes = (JSON.parse(r.participantes) as Participante[]).map((p) => p.nome).join(' ')
+  // e os nomes dados às vozes em "Quem é quem"
+  const daAgenda = (JSON.parse(r.participantes) as Participante[]).map((p) => p.nome)
+  const dasVozes = banco().select({ nome: locutores.nome }).from(locutores).where(eq(locutores.reuniaoId, id)).all().map((l) => l.nome)
+  const nomes = [...new Set([...daAgenda, ...dasVozes])].join(' ')
   db.prepare('INSERT INTO reunioes_fts (rowid, titulo, texto) VALUES (?, ?, ?)').run(id, `${r.titulo} ${nomes}`.trim(), texto)
+}
+
+/** Junta falas seguidas da mesma pessoa (depois de juntar pessoas ou trocar quem falou). */
+function juntarFalasSeguidas(id: number, pessoa: number): void {
+  const lista = banco().select().from(falas).where(eq(falas.reuniaoId, id)).orderBy(falas.de).all()
+  const apagar: number[] = []
+  let atual: (typeof lista)[number] | null = null
+  for (const f of lista) {
+    if (atual && f.locutor === pessoa && f.locutor === atual.locutor && f.de - atual.ate < 1500 && f.ate - atual.de < 30_000) {
+      atual.ate = Math.max(atual.ate, f.ate)
+      atual.texto = `${atual.texto} ${f.texto}`.trim()
+      banco().update(falas).set({ ate: atual.ate, texto: atual.texto }).where(eq(falas.id, atual.id)).run()
+      apagar.push(f.id)
+    } else atual = f
+  }
+  if (apagar.length) banco().delete(falas).where(inArray(falas.id, apagar)).run()
+}
+
+/** Numera as pessoas da chamada de novo (1, 2, 3…) pela ordem em que falaram, levando os nomes junto. */
+function renumerarPessoas(id: number): void {
+  const db = banco()
+  const lista = db.select({ locutor: falas.locutor }).from(falas).where(eq(falas.reuniaoId, id)).orderBy(falas.de).all()
+  const ordem = [...new Set(lista.map((f) => f.locutor).filter((n) => n > 0))]
+  const novo = new Map(ordem.map((n, i) => [n, i + 1]))
+  if (ordem.every((n, i) => n === i + 1)) {
+    // só limpa nomes de pessoas que não falam mais
+    db.delete(locutores).where(and(eq(locutores.reuniaoId, id), notInArray(locutores.numero, [0, ...ordem]))).run()
+    return
+  }
+  const nomes = db.select().from(locutores).where(eq(locutores.reuniaoId, id)).all()
+  db.transaction(() => {
+    // passa por números negativos para não colidir (3→1 enquanto 1→2)
+    for (const [de, para] of novo) db.update(falas).set({ locutor: -para }).where(and(eq(falas.reuniaoId, id), eq(falas.locutor, de))).run()
+    for (const para of novo.values()) db.update(falas).set({ locutor: para }).where(and(eq(falas.reuniaoId, id), eq(falas.locutor, -para))).run()
+    db.delete(locutores).where(eq(locutores.reuniaoId, id)).run()
+    for (const l of nomes) {
+      const n = l.numero === 0 ? 0 : novo.get(l.numero)
+      if (n !== undefined) db.insert(locutores).values({ reuniaoId: id, numero: n, nome: l.nome }).run()
+    }
+  })
 }
 
 function tituloPadrao(d: Date): string {
@@ -476,7 +519,48 @@ export const reunioesApi: ReunioesApi = {
     const db = banco()
     db.delete(locutores).where(and(eq(locutores.reuniaoId, id), eq(locutores.numero, numero))).run()
     if (n) db.insert(locutores).values({ reuniaoId: id, numero, nome: n }).run()
+    indexar(id)
     aoMudar(id)
+  },
+
+  async juntarPessoas(id, de, para) {
+    if (de === para) return
+    const db = banco()
+    const nomes = new Map(db.select().from(locutores).where(eq(locutores.reuniaoId, id)).all().map((l) => [l.numero, l.nome]))
+    db.transaction(() => {
+      db.update(falas).set({ locutor: para }).where(and(eq(falas.reuniaoId, id), eq(falas.locutor, de))).run()
+      // se só a pessoa que sumiu tinha nome, o nome passa para a que ficou
+      if (!nomes.has(para) && nomes.has(de)) db.insert(locutores).values({ reuniaoId: id, numero: para, nome: nomes.get(de)! }).run()
+      db.delete(locutores).where(and(eq(locutores.reuniaoId, id), eq(locutores.numero, de))).run()
+    })
+    juntarFalasSeguidas(id, para)
+    renumerarPessoas(id)
+    indexar(id)
+    aoMudar(id)
+  },
+
+  async trocarPessoaDaFala(falaId, locutor) {
+    const f = banco().select().from(falas).where(eq(falas.id, falaId)).get()
+    if (!f) throw new Error('Fala não encontrada')
+    let alvo = locutor
+    if (alvo === null) {
+      // pessoa nova: o próximo número livre
+      const maior = banco().select({ l: falas.locutor }).from(falas).where(eq(falas.reuniaoId, f.reuniaoId)).all()
+      alvo = Math.max(0, ...maior.map((x) => x.l)) + 1
+    }
+    banco().update(falas).set({ locutor: alvo }).where(eq(falas.id, falaId)).run()
+    juntarFalasSeguidas(f.reuniaoId, alvo)
+    renumerarPessoas(f.reuniaoId)
+    indexar(f.reuniaoId)
+    aoMudar(f.reuniaoId)
+  },
+
+  async nomesConhecidos() {
+    // nomes já dados em outras reuniões, os mais usados primeiro
+    return sqliteAtual()
+      .prepare(`SELECT nome FROM reunioes_locutores WHERE numero > 0 GROUP BY lower(nome) ORDER BY count(*) DESC, max(reuniao_id) DESC LIMIT 200`)
+      .all()
+      .map((l) => (l as { nome: string }).nome)
   },
 
   async excluir(id) {

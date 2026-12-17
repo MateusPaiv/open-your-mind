@@ -26,6 +26,7 @@ import { gravacao, tempo, useAgora, useGravacao } from '@/lib/gravacaoAtual'
 import { cn, formatarBytes } from '@/lib/utils'
 import { NotaReuniao } from './NotaReuniao'
 import { LigarEvento } from './LigarEvento'
+import { QuemEQuem } from './QuemEQuem'
 import { Transcricao, transcricaoComoTexto } from './Transcricao'
 import { usePlayer } from './usePlayer'
 
@@ -127,7 +128,8 @@ interface Props {
 export function DetalheReuniao({ id, aoExcluir }: Props) {
   const [r, setR] = useState<Reuniao | null>(null)
   const [titulo, setTitulo] = useState('')
-  const [aba, setAba] = useState<'transcricao' | 'notas'>('transcricao')
+  const [aba, setAba] = useState<'transcricao' | 'pessoas' | 'notas'>('transcricao')
+  const [nomesConhecidos, setNomesConhecidos] = useState<string[]>([])
   const [confirmar, setConfirmar] = useState<'reuniao' | 'audio' | null>(null)
   const [aviso, setAviso] = useState<string | null>(null)
   const [ligando, setLigando] = useState(false)
@@ -161,6 +163,9 @@ export function DetalheReuniao({ id, aoExcluir }: Props) {
 
   const comAudio = !!r && r.temAudio && r.status !== 'gravando'
   const player = usePlayer(id, comAudio, r?.duracaoSeg ?? 0)
+  useEffect(() => {
+    window.api.reunioes.nomesConhecidos().then(setNomesConhecidos)
+  }, [id, r?.locutores.map((l) => l.nome).join('|')])
 
   if (!r) return <div className="flex-1" />
 
@@ -176,6 +181,8 @@ export function DetalheReuniao({ id, aoExcluir }: Props) {
   }
 
   const participantes = r.participantes.filter((p) => !p.eu)
+  const falaram = new Set(r.falas.map((f) => f.locutor))
+  const semNome = r.locutores.filter((l) => l.numero > 0 && l.automatico && falaram.has(l.numero)).length
   const pessoas = r.locutores.filter((l) => l.numero > 0 && r.falas.some((f) => f.locutor === l.numero)).length
   const emAndamento = r.status === 'na_fila' || r.status === 'transcrevendo'
 
@@ -286,6 +293,7 @@ export function DetalheReuniao({ id, aoExcluir }: Props) {
             {(
               [
                 ['transcricao', `Transcrição${r.falas.length ? ` (${r.falas.length})` : ''}`],
+                ['pessoas', `Quem é quem${semNome ? ` (${semNome})` : ''}`],
                 ['notas', 'Anotações']
               ] as const
             ).map(([k, rotulo]) => (
@@ -310,11 +318,19 @@ export function DetalheReuniao({ id, aoExcluir }: Props) {
                 tocando={player.tocando}
                 aoTocar={(seg) => player.ir(seg, true)}
                 aoRenomearLocutor={(n, nome) => window.api.reunioes.renomearLocutor(id, n, nome)}
+                nomesConhecidos={nomesConhecidos}
+                aoAbrirQuemEQuem={() => setAba('pessoas')}
               />
             ) : (
               <p className="py-10 text-center text-sm text-muted-foreground">
                 {r.status === 'gravando' ? 'A transcrição começa sozinha quando você parar de gravar.' : 'A transcrição aparece aqui quando terminar.'}
               </p>
+            )
+          ) : aba === 'pessoas' ? (
+            r.falas.length > 0 ? (
+              <QuemEQuem reuniao={r} nomesConhecidos={nomesConhecidos} />
+            ) : (
+              <p className="py-10 text-center text-sm text-muted-foreground">Depois da transcrição, aqui você dá nome a cada voz.</p>
             )
           ) : (
             <NotaReuniao reuniaoId={id} notaId={r.notaId} gravando={gravandoEsta} />

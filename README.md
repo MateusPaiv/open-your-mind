@@ -19,7 +19,8 @@ Um app de mesa (Mac e Windows) gratuito e de código aberto. Pense num Granola +
 🎙️ **Reuniões**
 - Grava **você** (microfone) e **a chamada** (som do computador) em separado. Funciona com Google Meet, Zoom, Teams…
 - Ao parar, **transcreve sozinho no seu computador**: português, espanhol e inglês, sem internet.
-- Separa quem falou (**Pessoa 1, Pessoa 2…**), e você pode trocar pelos nomes de verdade.
+- Separa quem falou (**Pessoa 1, Pessoa 2…**). Na aba **Quem é quem** você ouve um trecho de cada voz e escolhe o nome, com sugestões do convite da agenda e de outras reuniões.
+- Duas vozes que são a mesma pessoa? **Junte as duas**. Uma fala com a pessoa errada? **Troque quem disse**.
 - Clique numa fala para ouvir daquele ponto. Busque em tudo o que já foi dito.
 - Cada reunião tem uma página de anotações.
 
@@ -127,7 +128,7 @@ npm run dev
 1. **Conecte sua agenda** em **Configurações → Agenda**. O app mostra o passo a passo para copiar o *Endereço secreto no formato iCal* do Google Agenda.
 2. **Grave uma reunião.** Entre na chamada e clique em **Gravar reunião**, ou em **Entrar e gravar** na lista de próximas reuniões. Também dá para gravar pelo ícone na barra do sistema.
 3. **Use fones de ouvido**, para a sua voz não se misturar com a dos outros.
-4. Ao parar, a transcrição aparece em alguns minutos. Clique em **Pessoa 1** para trocar pelo nome.
+4. Ao parar, a transcrição aparece em alguns minutos. Abra a aba **Quem é quem**, ouça cada voz e escolha o nome.
 
 > ⚖️ **Avise as pessoas antes de gravar.** Em muitos lugares (e em muitas empresas) gravar sem consentimento não é permitido.
 
@@ -176,7 +177,7 @@ npm install-scripts approve esbuild better-sqlite3 electron-winstaller
 - [x] Kanban e Notas
 - [x] Gravação, transcrição local e separação de pessoas
 - [x] Agenda do Google
-- [ ] **Quem é quem**: dar nome às vozes de uma vez
+- [x] **Quem é quem**: dar nome às vozes de uma vez
 - [ ] **Resumo** da reunião com um prompt que você edita
 - [ ] Exportar e importar
 - [ ] Windows completo e instaladores prontos

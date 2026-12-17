@@ -32,4 +32,4 @@ Para tirar uma foto da tela sem mexer nos dados reais:
 OYM_PASTA_BASE=/tmp/oym-teste OYM_PAGINA=kanban OYM_CAPTURA=/tmp/kanban.png npx electron .
 ```
 
-(rode `npm run build` antes, e feche o app se ele estiver aberto)
+(rode `npm run build` antes; com `OYM_PASTA_BASE` não precisa fechar o app aberto. `OYM_JS` só roda junto com `OYM_CAPTURA`)

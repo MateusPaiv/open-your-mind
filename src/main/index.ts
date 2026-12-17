@@ -46,6 +46,10 @@ let caminhos: Caminhos
 let backups: Backups
 let infoApp: InfoApp
 
+// Testes em desenvolvimento com outra pasta de dados: usa outra pasta interna também,
+// para não esbarrar na trava de "uma cópia por vez" do app que você está usando.
+if (!app.isPackaged && process.env.OYM_PASTA_BASE) app.setPath('userData', join(process.env.OYM_PASTA_BASE, '.app-interno'))
+
 // Só uma cópia do app por vez (duas cópias no mesmo banco = risco de perder dados)
 if (!app.requestSingleInstanceLock()) {
   app.quit()

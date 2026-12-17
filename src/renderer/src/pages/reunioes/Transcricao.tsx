@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from 'react'
-import { Pencil } from 'lucide-react'
+import { Pencil, UserRound, Users } from 'lucide-react'
+import { Menu } from '@/components/ui/menu'
 import type { Reuniao } from '@shared/reunioes'
 import { tempo } from '@/lib/gravacaoAtual'
 import { cn } from '@/lib/utils'
@@ -55,9 +56,11 @@ interface Props {
   tocando: boolean
   aoTocar: (seg: number) => void
   aoRenomearLocutor: (numero: number, nome: string) => void
+  nomesConhecidos: string[]
+  aoAbrirQuemEQuem: () => void
 }
 
-export function Transcricao({ reuniao, tempoAtual, tocando, aoTocar, aoRenomearLocutor }: Props) {
+export function Transcricao({ reuniao, tempoAtual, tocando, aoTocar, aoRenomearLocutor, nomesConhecidos, aoAbrirQuemEQuem }: Props) {
   const nomes = new Map(reuniao.locutores.map((l) => [l.numero, l.nome]))
   const ms = tempoAtual * 1000
   const ativa = reuniao.falas.find((f) => ms >= f.de && ms <= f.ate + 300)?.id
@@ -73,7 +76,9 @@ export function Transcricao({ reuniao, tempoAtual, tocando, aoTocar, aoRenomearL
 
   // participantes do convite viram sugestões ao renomear "Pessoa 1"
   const usados = new Set(reuniao.locutores.filter((l) => !l.automatico).map((l) => l.nome))
-  const sugestoes = reuniao.participantes.filter((p) => !p.eu && !usados.has(p.nome)).map((p) => p.nome)
+  const sugestoes = [...new Set([...reuniao.participantes.filter((p) => !p.eu).map((p) => p.nome), ...nomesConhecidos])].filter((n) => !usados.has(n))
+  const semNome = reuniao.locutores.filter((l) => l.numero > 0 && l.automatico && reuniao.falas.some((f) => f.locutor === l.numero)).length
+  const falantes = reuniao.locutores.filter((l) => reuniao.falas.some((f) => f.locutor === l.numero))
 
   const contagem = new Map<number, number>()
   for (const f of reuniao.falas) contagem.set(f.locutor, (contagem.get(f.locutor) ?? 0) + 1)
@@ -85,6 +90,18 @@ export function Transcricao({ reuniao, tempoAtual, tocando, aoTocar, aoRenomearL
           <option key={n} value={n} />
         ))}
       </datalist>
+      {semNome > 0 && (
+        <button
+          onClick={aoAbrirQuemEQuem}
+          className="flex items-center gap-2 rounded-lg border border-primary/30 bg-accent/60 px-3 py-2 text-left text-sm text-accent-foreground hover:bg-accent"
+        >
+          <Users className="size-4 shrink-0" />
+          <span className="flex-1">
+            {semNome === 1 ? '1 pessoa ainda está sem nome.' : `${semNome} pessoas ainda estão sem nome.`} Ouça as vozes e escolha quem é quem.
+          </span>
+          <span className="font-medium">Quem é quem →</span>
+        </button>
+      )}
       <div className="flex flex-wrap items-center gap-x-4 gap-y-2 rounded-lg bg-muted/60 px-3 py-2 text-sm">
         <span className="text-xs text-muted-foreground">Quem falou{sugestoes.length > 0 && ' — clique no nome para trocar'}</span>
         {reuniao.locutores
@@ -122,6 +139,21 @@ export function Transcricao({ reuniao, tempoAtual, tocando, aoTocar, aoRenomearL
                 {!mesma && <div className={cn('mb-0.5 text-xs font-semibold', corDe(f.locutor).texto)}>{nomes.get(f.locutor)}</div>}
                 <p className="text-sm leading-relaxed">{f.texto}</p>
               </div>
+              <Menu
+                className="opacity-0 transition-opacity group-hover:opacity-100 has-[div]:opacity-100"
+                gatilho={(abrir) => (
+                  <button onClick={abrir} title="Quem disse isso?" className="rounded p-1 text-muted-foreground hover:bg-muted hover:text-foreground">
+                    <UserRound className="size-3.5" />
+                  </button>
+                )}
+                itens={[
+                  ...falantes
+                    .filter((l) => l.numero !== f.locutor)
+                    .map((l) => ({ rotulo: `Foi ${l.nome}`, aoClicar: () => void window.api.reunioes.trocarPessoaDaFala(f.id, l.numero) })),
+                  'separador' as const,
+                  { rotulo: 'Foi outra pessoa', aoClicar: () => void window.api.reunioes.trocarPessoaDaFala(f.id, null) }
+                ]}
+              />
             </div>
           )
         })}

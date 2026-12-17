@@ -82,6 +82,12 @@ export interface ReunioesApi {
   buscar(termo: string): Promise<ResultadoBuscaReuniao[]>
   renomear(id: number, titulo: string): Promise<void>
   renomearLocutor(id: number, numero: number, nome: string): Promise<void>
+  /** "Quem é quem": a pessoa `de` é a mesma que `para` (junta as falas das duas). */
+  juntarPessoas(id: number, de: number, para: number): Promise<void>
+  /** Troca quem disse uma fala. null = uma pessoa nova. */
+  trocarPessoaDaFala(falaId: number, locutor: number | null): Promise<void>
+  /** Nomes já usados em outras reuniões, para sugerir. */
+  nomesConhecidos(): Promise<string[]>
   /** Apaga áudio e transcrição. A nota da reunião continua em Notas. */
   excluir(id: number): Promise<void>
   /** Apaga só os arquivos de áudio (libera espaço), mantendo a transcrição. */
@@ -107,7 +113,7 @@ export interface ReunioesApi {
 }
 
 export const METODOS_REUNIOES: (keyof ReunioesApi)[] = [
-  'listar', 'obter', 'buscar', 'renomear', 'renomearLocutor', 'excluir', 'excluirAudio', 'transcreverDeNovo',
+  'listar', 'obter', 'buscar', 'renomear', 'renomearLocutor', 'juntarPessoas', 'trocarPessoaDaFala', 'nomesConhecidos', 'excluir', 'excluirAudio', 'transcreverDeNovo',
   'criarNota', 'abrirPasta', 'status', 'permissoes', 'pedirMicrofone', 'pedirTela', 'abrirAjustes',
   'iniciarGravacao', 'vincularEvento', 'bloco', 'finalizarGravacao', 'avisarEstado'
 ]

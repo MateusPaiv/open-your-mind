@@ -24,6 +24,20 @@ App pessoal para **Reuniões, Kanban e Notas**, com tudo salvo no seu próprio c
 - Nota do dia, ideia rápida, **Minha semana** (prazos dos próximos 7 dias) e notas recentes
 - Ícone na barra do sistema: **Nova ideia…**, **Nota do dia**, **Minha semana**
 
+## Teste de gravação (Fase 2, experimental)
+
+Na tela **Reuniões** dá para gravar uma chamada (seu microfone + som do computador, em arquivos separados) e transcrever no próprio computador, sem internet — português, espanhol e inglês.
+
+Para a transcrição, cada máquina precisa de:
+
+```bash
+brew install whisper-cpp          # no Windows: baixar o whisper.cpp (vem na Fase 7)
+mkdir -p modelos && curl -L -o modelos/ggml-large-v3-turbo-q5_0.bin \
+  https://huggingface.co/ggerganov/whisper.cpp/resolve/main/ggml-large-v3-turbo-q5_0.bin
+```
+
+A pasta `modelos/` (~574 MB) fica fora do Git. As gravações ficam em `dados/audios/testes/`.
+
 ## Como rodar
 
 Precisa do [Node.js](https://nodejs.org) 22 ou mais novo.

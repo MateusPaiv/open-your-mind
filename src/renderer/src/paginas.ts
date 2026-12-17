@@ -13,7 +13,7 @@ export const PAGINAS: Pagina[] = [
   { id: 'inicio', nome: 'Início', icone: House },
   { id: 'kanban', nome: 'Kanban', icone: SquareKanban },
   { id: 'notas', nome: 'Notas', icone: NotebookPen },
-  { id: 'reunioes', nome: 'Reuniões', icone: Mic, emBreve: 'Em breve' }
+  { id: 'reunioes', nome: 'Reuniões', icone: Mic }
 ]
 
 export const PAGINA_CONFIG: Pagina = { id: 'configuracoes', nome: 'Configurações', icone: Settings }

@@ -10,6 +10,7 @@ import { Kanban } from '@/pages/kanban/Kanban'
 import { Notas } from '@/pages/notas/Notas'
 import { Configuracoes } from '@/pages/Configuracoes'
 import { EntradaRapida } from '@/pages/EntradaRapida'
+import { Reunioes } from '@/pages/Reunioes'
 
 const paginaInicial = (): IdPagina => {
   const h = window.location.hash.slice(1) as IdPagina
@@ -78,6 +79,7 @@ function JanelaPrincipal() {
             {pagina === 'inicio' && <Inicio info={info} />}
             {pagina === 'kanban' && <Kanban />}
             {pagina === 'notas' && <Notas />}
+            {pagina === 'reunioes' && <Reunioes />}
             {pagina === 'configuracoes' && <Configuracoes info={info} cfg={cfg} aoSalvar={salvar} />}
           </div>
         </main>

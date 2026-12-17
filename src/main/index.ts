@@ -12,6 +12,8 @@ import { criarBandeja } from './bandeja'
 import { kanban, prepararKanban } from './kanban'
 import { notasApi, prepararNotas } from './notas'
 import { abrirEntradaRapida, fecharEntradaRapida } from './entrada-rapida'
+import { fecharGravacoesAbertas, gravacao, prepararGravacao, raizDoApp } from './gravacao'
+import { METODOS_GRAVACAO } from '../shared/gravacao'
 import { capturarSeSolicitado } from './captura'
 
 app.setName('Open your mind')
@@ -57,6 +59,7 @@ async function iniciar(): Promise<void> {
     avisoGit: await verificarDadosNoGit(caminhos.base)
   }
 
+  prepararGravacao(caminhos, raizDoApp())
   registrarIpc()
   criarJanela()
   criarBandeja({
@@ -168,6 +171,7 @@ app.on('before-quit', () => {
 
 // Backup ao fechar o app + fechamento limpo do banco
 app.on('will-quit', () => {
+  fecharGravacoesAbertas()
   try {
     if (backups) {
       backups.fazer('fechamento')
@@ -219,6 +223,14 @@ function registrarIpc(): void {
   for (const m of METODOS_NOTAS) {
     const fn = notasApi[m] as (...a: unknown[]) => Promise<unknown>
     ipcMain.handle(`notas:${m}`, (_e, ...args) => fn(...args))
+  }
+
+  // Teste de gravação
+  for (const m of METODOS_GRAVACAO) {
+    ipcMain.handle(`gravacao:${m}`, (e, ...args) => {
+      if (m === 'transcrever') return gravacao.transcrever(String(args[0]), BrowserWindow.fromWebContents(e.sender))
+      return (gravacao[m] as (...a: unknown[]) => unknown)(...args)
+    })
   }
 
   ipcMain.handle('entrada-rapida:fechar', () => fecharEntradaRapida())

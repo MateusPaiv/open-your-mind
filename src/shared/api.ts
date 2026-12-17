@@ -15,6 +15,7 @@ import type {
   QuadroCompleto,
   ResultadoBusca
 } from './tipos'
+import type { GravacaoApi } from './gravacao'
 
 export type Tema = 'claro' | 'escuro' | 'sistema'
 
@@ -148,6 +149,7 @@ export interface Api {
 
   kanban: KanbanApi
   notas: NotasApi
+  gravacao: GravacaoApi & { aoProgresso(cb: (p: { id: string; pct: number }) => void): () => void }
 
   /** Janela de entrada rápida */
   entradaRapida: { fechar(): Promise<void> }

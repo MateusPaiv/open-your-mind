@@ -14,7 +14,8 @@
     "icones": "node scripts/gerar-icones.mjs",
     "dist:mac": "npm run build && electron-builder --mac",
     "dist:win": "npm run build && electron-builder --win",
-    "prepare": "git config core.hooksPath .githooks || true"
+    "prepare": "git config core.hooksPath .githooks || true",
+    "abrir:mac": "electron-vite build && open -n ./node_modules/electron/dist/Electron.app --args \"$PWD\""
   },
   "dependencies": {
     "@dnd-kit/core": "^6.3.1",

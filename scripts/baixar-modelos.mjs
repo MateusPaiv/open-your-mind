@@ -13,7 +13,7 @@ const SHERPA = 'https://github.com/k2-fsa/sherpa-onnx/releases/download'
 const arquivos = [
   ['ggml-large-v3-turbo-q5_0.bin', 'https://huggingface.co/ggerganov/whisper.cpp/resolve/main/ggml-large-v3-turbo-q5_0.bin'],
   ['ggml-silero-v5.1.2.bin', 'https://huggingface.co/ggml-org/whisper-vad/resolve/main/ggml-silero-v5.1.2.bin'],
-  ['voz-3dspeaker-eres2net.onnx', `${SHERPA}/speaker-recongition-models/3dspeaker_speech_eres2net_base_sv_zh-cn_3dspeaker_16k.onnx`]
+  ['voz-titanet-small.onnx', `${SHERPA}/speaker-recongition-models/nemo_en_titanet_small.onnx`]
 ]
 
 async function baixar(url, destino) {

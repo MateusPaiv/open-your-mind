@@ -44,7 +44,8 @@ export function ferramentas() {
     modelo,
     modeloDetector: arquivoModelo('ggml-silero-v5.1.2.bin'),
     segmentacao: arquivoModelo('segmentacao-pyannote-3.onnx'),
-    voz: arquivoModelo('voz-3dspeaker-eres2net.onnx')
+    // TitaNet (vozes de vários idiomas) separa bem melhor; o antigo fica como reserva
+    voz: arquivoModelo('voz-titanet-small.onnx', 'voz-3dspeaker-eres2net.onnx')
   }
 }
 
@@ -132,6 +133,55 @@ function comprimir(amostras: Int16Array, trechos: Intervalo[], destino: string):
   return mapa
 }
 
+/** Em qual trecho de fala (do áudio curto) cai esse instante. */
+function indicePedaco(mapa: Pedaco[], ms: number): number {
+  let i = 0
+  for (let k = 0; k < mapa.length; k++) {
+    if (mapa[k].comprimido <= ms) i = k
+    else break
+  }
+  return i
+}
+
+/** Fim (no tempo original) do trecho de fala onde está esse instante: nada pode passar daqui. */
+function fimDoPedaco(mapa: Pedaco[], ms: number): number {
+  const m = mapa[indicePedaco(mapa, ms)]
+  return m ? m.original + m.dur : ms
+}
+
+/**
+ * Um bloco de texto sem horário por palavra pode cobrir vários trechos de fala separados por silêncios
+ * (às vezes minutos). Reparte as palavras entre esses trechos, na proporção do tempo de cada um.
+ */
+function repartirPorTrechos(mapa: Pedaco[], de: number, ate: number, texto: string): Palavra[] {
+  const partes: { de: number; ate: number; peso: number }[] = []
+  const i = indicePedaco(mapa, de)
+  const j = indicePedaco(mapa, ate)
+  for (let k = i; k <= j && mapa.length; k++) {
+    const m = mapa[k]
+    const a = Math.max(de, m.comprimido)
+    const b = Math.min(ate, m.comprimido + m.dur)
+    if (b - a > 50) partes.push({ de: m.original + a - m.comprimido, ate: m.original + b - m.comprimido, peso: b - a })
+  }
+  if (partes.length <= 1) {
+    const ini = paraOriginal(mapa, de)
+    return [{ de: ini, ate: Math.max(ini, Math.min(paraOriginal(mapa, ate), fimDoPedaco(mapa, de))), texto, fimDeTrecho: true }]
+  }
+  const palavras = texto.split(/\s+/).filter(Boolean)
+  const total = partes.reduce((s, p) => s + p.peso, 0)
+  const grupos: string[][] = partes.map(() => [])
+  let acumulado = 0
+  let parte = 0
+  palavras.forEach((w, n) => {
+    const posicao = ((n + 0.5) / palavras.length) * total
+    while (parte < partes.length - 1 && posicao > acumulado + partes[parte].peso) acumulado += partes[parte++].peso
+    grupos[parte].push(w)
+  })
+  return partes
+    .map((p, k) => ({ de: p.de, ate: p.ate, texto: grupos[k].join(' '), fimDeTrecho: true }))
+    .filter((p) => p.texto)
+}
+
 function paraOriginal(mapa: Pedaco[], ms: number): number {
   let p = mapa[0]
   for (const m of mapa) {
@@ -198,23 +248,28 @@ export async function transcreverCanal(
     const tokens = (seg.tokens ?? []).filter((t) => !t.text.startsWith('[_') && t.text.trim() !== '')
     const confiavel = tokens.length > 0 && !tokens.some((t) => t.text.includes('�'))
     if (!confiavel) {
-      // sem tempos por palavra: o trecho inteiro vira uma "palavra"
-      palavras.push({ de: paraOriginal(mapa, seg.offsets.from), ate: paraOriginal(mapa, seg.offsets.to), texto: textoSeg, fimDeTrecho: true })
+      // sem tempos por palavra: o bloco é repartido pelos trechos de fala que ele cobre
+      palavras.push(...repartirPorTrechos(mapa, seg.offsets.from, seg.offsets.to, textoSeg))
       continue
     }
-    const doSeg: Palavra[] = []
+    const doSeg: (Palavra & { limite: number })[] = []
     for (const t of tokens) {
       const de = paraOriginal(mapa, t.offsets.from)
-      const ate = Math.max(de, paraOriginal(mapa, t.offsets.to))
       const ultima = doSeg[doSeg.length - 1]
       // token sem espaço na frente continua a palavra anterior ("relat" + "ório", "dia" + ",")
       if (ultima && !t.text.startsWith(' ')) {
         ultima.texto += t.text
-        ultima.ate = ate
-      } else doSeg.push({ de, ate, texto: t.text.trim(), fimDeTrecho: false })
+        ultima.ate = Math.max(ultima.ate, Math.min(paraOriginal(mapa, t.offsets.to), ultima.limite))
+      } else {
+        // uma palavra nunca atravessa um silêncio: termina no máximo no fim do seu trecho de fala
+        const limite = fimDoPedaco(mapa, t.offsets.from)
+        // e nenhuma palavra dura mais de 2 s (a última antes de uma pausa às vezes "estica")
+        const teto = Math.min(limite, de + 2000)
+        doSeg.push({ de, ate: Math.max(de, Math.min(paraOriginal(mapa, t.offsets.to), teto)), texto: t.text.trim(), fimDeTrecho: false, limite: teto })
+      }
     }
     if (doSeg.length) doSeg[doSeg.length - 1].fimDeTrecho = true
-    palavras.push(...doSeg)
+    palavras.push(...doSeg.map(({ limite: _, ...p }) => p))
   }
   return { idioma: json.result?.language ?? null, palavras }
 }

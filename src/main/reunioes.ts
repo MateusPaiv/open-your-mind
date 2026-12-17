@@ -16,7 +16,8 @@ import { definirPastaModelos, ferramentas, statusTranscricao, transcreverCanal, 
 
 const CANAIS: Canal[] = ['eu', 'chamada']
 /** Quanto menor, mais facilmente duas vozes parecidas viram pessoas diferentes */
-const LIMIAR_PESSOAS = 0.5
+// testado numa daily real: 0.5 picava 5 pessoas em mais de 40 vozes
+const LIMIAR_PESSOAS = 0.7
 
 const agora = () => new Date().toISOString()
 
@@ -169,7 +170,7 @@ async function proximo(): Promise<void> {
 }
 
 /** Separa as pessoas da chamada num processo à parte. */
-function separarPessoas(wav: string): Promise<{ de: number; ate: number; pessoa: number }[] | null> {
+function separarPessoas(wav: string, maxPessoas: number): Promise<{ de: number; ate: number; pessoa: number }[] | null> {
   const f = ferramentas()
   if (!f.segmentacao || !f.voz) return Promise.resolve(null)
   return new Promise((resolve, reject) => {
@@ -184,7 +185,7 @@ function separarPessoas(wav: string): Promise<{ de: number; ate: number; pessoa:
     p.once('exit', (codigo) => {
       if (!terminou) reject(new Error(`A separação de vozes parou (código ${codigo})`))
     })
-    p.postMessage({ wav, segmentacao: f.segmentacao, voz: f.voz, limiar: LIMIAR_PESSOAS })
+    p.postMessage({ wav, segmentacao: f.segmentacao, voz: f.voz, limiar: LIMIAR_PESSOAS, maxPessoas })
   })
 }
 
@@ -218,7 +219,9 @@ async function processar(id: number): Promise<void> {
     if (chamada && chamada.palavras.length) {
       progresso(82, 'Separando as pessoas')
       try {
-        pessoas = await separarPessoas(arquivo(r, 'chamada'))
+        // convidados da agenda (sem você e sem quem recusou) = no máximo essa quantidade de vozes
+        const convidados = (JSON.parse(r.participantes) as Participante[]).filter((p) => !p.eu && p.resposta !== 'recusado').length
+        pessoas = await separarPessoas(arquivo(r, 'chamada'), convidados)
       } catch (e) {
         console.error('Separação de pessoas falhou; seguindo com "Pessoa 1"', e)
       }

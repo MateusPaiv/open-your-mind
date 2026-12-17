@@ -212,7 +212,7 @@ A transcrição e a separação de vozes usam projetos abertos incríveis:
 [Silero VAD](https://github.com/snakers4/silero-vad) (MIT) ·
 [sherpa-onnx](https://github.com/k2-fsa/sherpa-onnx) (Apache-2.0) ·
 [pyannote segmentation 3.0](https://huggingface.co/pyannote/segmentation-3.0) (MIT) ·
-[3D-Speaker](https://github.com/modelscope/3D-Speaker) (Apache-2.0) ·
+[TitaNet](https://catalog.ngc.nvidia.com/orgs/nvidia/teams/nemo/models/titanet_small) da NVIDIA NeMo (CC-BY-4.0) ·
 [ical.js](https://github.com/kewisch/ical.js) (MPL-2.0).
 
 ## Licença

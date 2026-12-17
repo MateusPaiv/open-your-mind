@@ -1,0 +1,13 @@
+#!/bin/sh
+# Trava de segurança: impede que seus dados pessoais sejam enviados ao Git.
+bloqueados=$(git diff --cached --name-only | grep -E '^(dados|backups)/|\.db(-wal|-shm)?$')
+if [ -n "$bloqueados" ]; then
+  echo ""
+  echo "  ✋ Commit bloqueado: estes arquivos são seus DADOS e não podem ir para o Git:"
+  echo "$bloqueados" | sed 's/^/     - /'
+  echo ""
+  echo "  Para tirar da lista:  git rm --cached <arquivo>"
+  echo ""
+  exit 1
+fi
+exit 0

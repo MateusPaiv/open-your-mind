@@ -1,0 +1,18 @@
+# Dependências e builds
+node_modules/
+out/
+dist/
+
+# >>> SEUS DADOS: nunca vão para o GitHub <<<
+dados/
+backups/
+*.db
+*.db-wal
+*.db-shm
+
+# Sistema
+.DS_Store
+Thumbs.db
+
+# Cache do TypeScript
+*.tsbuildinfo

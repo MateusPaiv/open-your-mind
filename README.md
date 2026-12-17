@@ -48,7 +48,7 @@ Um app de mesa (Mac e Windows) gratuito e de código aberto. Pense num Granola +
 
 ## Como baixar e instalar
 
-> Ainda não há instalador pronto (`.dmg` / `.exe`): por enquanto o app roda a partir do código. São alguns comandos, um de cada vez, e você só precisa fazer isso **uma vez**.
+> Ainda não há instalador pronto para baixar: você gera o app no seu computador. São alguns comandos, um de cada vez, e você só precisa fazer isso **uma vez**.
 
 ### No Mac
 
@@ -83,15 +83,26 @@ npm run modelos
 
 O `npm run modelos` baixa os modelos de transcrição (**~620 MB**, uma vez só).
 
-**4. Abra o app:**
+**4. Gere o app e coloque em Aplicativos:**
 
 ```bash
-npm run abrir:mac
+npm run app:mac
 ```
 
-**5. Na primeira gravação**, o Mac pede duas permissões: **Microfone** e **Gravação de Tela e Áudio do Sistema** (para ouvir a chamada). Elas aparecem com o nome **Electron**. Permita as duas, feche e abra o app de novo.
+```bash
+ditto "dist/mac-arm64/Open your mind.app" "/Applications/Open your mind.app"
+```
 
-> Para abrir nas próximas vezes, basta repetir o passo 4 dentro da pasta do app.
+Pronto: a partir de agora, abra o **Open your mind** pelo Launchpad, pelo Spotlight ou pelo Dock, como qualquer app. Não precisa mais do Terminal. (Num Mac com chip Intel, a pasta é `dist/mac` em vez de `dist/mac-arm64`.)
+
+- Na primeira vez, o app pergunta **onde guardar seus dados**. Escolha a pasta do app (`open-your-mind`), assim ele usa os modelos que você já baixou.
+- Em **Configurações → Ao ligar o computador**, dá para ele abrir sozinho, só no ícone da barra.
+
+**5. Na primeira gravação**, o Mac pede duas permissões: **Microfone** e **Gravação de Tela e Áudio do Sistema** (para ouvir a chamada). Permita as duas, feche e abra o app de novo.
+
+> **Atualizar:** quando baixar uma versão nova do código, repita o passo 4 e substitua o app antigo. O Mac pode pedir as permissões de novo.
+>
+> **Sem gerar o app:** `npm run abrir:mac` abre direto da pasta (as permissões aparecem com o nome *Electron*).
 
 ### No Windows
 
@@ -184,6 +195,7 @@ Ideias, bugs e pull requests são bem-vindos. Abra uma [issue](https://github.co
 |---|---|
 | `npm run dev` | Abre o app em modo desenvolvimento (recarrega sozinho) |
 | `npm run abrir:mac` | Compila e abre o app no Mac mantendo as permissões de áudio |
+| `npm run app:mac` | Gera o **Open your mind.app** em `dist/` (para pôr em Aplicativos) |
 | `npm run typecheck` | Confere os tipos do código |
 | `npm run build` | Compila o app |
 | `npm run db:gerar` | Cria a migração depois de mudar `src/main/db/schema.ts` |

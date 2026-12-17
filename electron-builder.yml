@@ -19,6 +19,9 @@ extraResources:
 mac:
   target: dmg
   category: public.app-category.productivity
+  # sem certificado da Apple: assinatura local ("ad-hoc"), suficiente para rodar no próprio Mac
+  identity: "-"
+  hardenedRuntime: false
   icon: resources/icon.png
   extendInfo:
     NSMicrophoneUsageDescription: Gravar a sua voz nas reuniões.

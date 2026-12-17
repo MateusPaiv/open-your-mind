@@ -7,6 +7,7 @@ import { Cabecalho } from '@/components/Cabecalho'
 import { Button } from '@/components/ui/button'
 import { Card, CardCabecalho, CardConteudo, CardDescricao, CardTitulo } from '@/components/ui/card'
 import { SecaoAgenda } from '@/components/SecaoAgenda'
+import { Interruptor } from '@/components/ui/interruptor'
 import { cn, formatarBytes } from '@/lib/utils'
 
 const NOME_TIPO: Record<TipoBackup, string> = {
@@ -111,6 +112,19 @@ export function Configuracoes({ info, cfg, aoSalvar }: { info: InfoApp; cfg: Cfg
               </button>
             ))}
           </div>
+        </Secao>
+
+        <Secao titulo="Ao ligar o computador">
+          {info.instalado ? (
+            <Interruptor
+              ligado={cfg.abrirAoLigar}
+              aoMudar={(v) => aoSalvar({ abrirAoLigar: v })}
+              rotulo="Abrir o Open your mind sozinho"
+              descricao="Ele abre só no ícone da barra do sistema, sem janela, pronto para gravar e avisar das reuniões."
+            />
+          ) : (
+            <p className="text-sm text-muted-foreground">Disponível no app instalado (Open your mind.app / .exe). Rodando pelo npm, essa opção fica desligada.</p>
+          )}
         </Secao>
 
         <SecaoAgenda cfg={cfg} aoSalvar={aoSalvar} />

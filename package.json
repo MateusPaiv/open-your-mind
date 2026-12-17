@@ -19,6 +19,7 @@
     "db:gerar": "drizzle-kit generate",
     "icones": "node scripts/gerar-icones.mjs",
     "dist:mac": "npm run build && electron-builder --mac",
+    "app:mac": "npm run build && electron-builder --mac --dir",
     "dist:win": "npm run build && electron-builder --win",
     "prepare": "git config core.hooksPath .githooks || true",
     "abrir:mac": "electron-vite build && open -n ./node_modules/electron/dist/Electron.app --args \"$PWD\"",

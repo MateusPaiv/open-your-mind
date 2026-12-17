@@ -37,6 +37,8 @@ export interface InfoApp {
   pastaBackups: string
   primeiroUso: boolean
   avisoGit: string | null
+  /** true no app instalado (.app / .exe); false rodando pelo npm */
+  instalado: boolean
 }
 
 export interface Configuracoes {
@@ -49,6 +51,8 @@ export interface Configuracoes {
   minutosAviso: number
   /** Perguntar se pode parar a gravação quando a reunião da agenda termina */
   perguntarAoTerminar: boolean
+  /** Abrir sozinho (só na barra do sistema) quando o computador liga. Só no app instalado. */
+  abrirAoLigar: boolean
 }
 
 export interface KanbanApi {

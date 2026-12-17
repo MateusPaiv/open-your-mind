@@ -1,3 +1,4 @@
+import { app } from 'electron'
 import type { Configuracoes, Tema } from '../shared/api'
 import { gravarConfig, lerConfig } from './db'
 
@@ -7,7 +8,8 @@ const PADRAO: Configuracoes = {
   backupSemanais: 4,
   avisarReunioes: true,
   minutosAviso: 1,
-  perguntarAoTerminar: true
+  perguntarAoTerminar: true,
+  abrirAoLigar: false
 }
 const TEMAS: Tema[] = ['claro', 'escuro', 'sistema']
 
@@ -24,7 +26,9 @@ export function obterConfiguracoes(): Configuracoes {
     backupSemanais: inteiro(lerConfig('backup.semanais'), PADRAO.backupSemanais, 0, 52),
     avisarReunioes: (lerConfig('agenda.avisar') ?? '1') === '1',
     minutosAviso: inteiro(lerConfig('agenda.minutosAviso'), PADRAO.minutosAviso, 0, 30),
-    perguntarAoTerminar: (lerConfig('agenda.perguntarAoTerminar') ?? '1') === '1'
+    perguntarAoTerminar: (lerConfig('agenda.perguntarAoTerminar') ?? '1') === '1',
+    // fica guardado no próprio sistema (itens de início), não no banco
+    abrirAoLigar: app.isPackaged && app.getLoginItemSettings().openAtLogin
   }
 }
 
@@ -37,5 +41,14 @@ export function salvarConfiguracoes(p: Partial<Configuracoes>): Configuracoes {
   if (p.avisarReunioes !== undefined) gravarConfig('agenda.avisar', p.avisarReunioes ? '1' : '0')
   if (p.minutosAviso !== undefined) gravarConfig('agenda.minutosAviso', String(inteiro(String(p.minutosAviso), 1, 0, 30)))
   if (p.perguntarAoTerminar !== undefined) gravarConfig('agenda.perguntarAoTerminar', p.perguntarAoTerminar ? '1' : '0')
+  if (p.abrirAoLigar !== undefined && app.isPackaged)
+    app.setLoginItemSettings({ openAtLogin: !!p.abrirAoLigar, args: process.platform === 'win32' ? ['--ao-ligar'] : undefined })
   return obterConfiguracoes()
+}
+
+/** O app foi aberto sozinho quando o computador ligou? (então fica só na barra do sistema) */
+export function abertoAoLigar(): boolean {
+  if (!app.isPackaged) return false
+  if (process.platform === 'win32') return process.argv.includes('--ao-ligar')
+  return !!app.getLoginItemSettings().wasOpenedAtLogin
 }

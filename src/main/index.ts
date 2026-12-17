@@ -5,7 +5,7 @@ import type { Configuracoes, InfoApp, Navegacao } from '../shared/api'
 import { METODOS_KANBAN, METODOS_NOTAS } from '../shared/api'
 import { resolverCaminhos, pastaMigracoes, pastaIcones, type Caminhos } from './caminhos'
 import { abrirBanco, fecharBanco, gravarConfig, lerConfig } from './db'
-import { obterConfiguracoes, salvarConfiguracoes } from './configuracoes'
+import { obterConfiguracoes, salvarConfiguracoes, abertoAoLigar } from './configuracoes'
 import { Backups } from './backup'
 import { verificarDadosNoGit } from './protecao-git'
 import { criarBandeja, estadoGravacaoNaBandeja } from './bandeja'
@@ -29,8 +29,16 @@ protocol.registerSchemesAsPrivileged([
   { scheme: 'oym-audio', privileges: { standard: true, secure: true, stream: true, supportFetchAPI: true } }
 ])
 
-/** Onde ficam os modelos de transcrição: pasta do projeto (desenvolvimento) ou dados do app (instalado). */
-const pastaModelos = () => join(app.isPackaged ? app.getPath('userData') : app.getAppPath(), 'modelos')
+/**
+ * Onde ficam os modelos de transcrição:
+ * - rodando pelo npm: modelos/ na pasta do projeto;
+ * - app instalado: modelos/ ao lado de dados/ (se existir), senão na pasta interna do app.
+ */
+function pastaModelos(c: Caminhos): string {
+  if (!app.isPackaged) return join(app.getAppPath(), 'modelos')
+  const juntoDosDados = join(c.base, 'modelos')
+  return existsSync(juntoDosDados) ? juntoDosDados : join(app.getPath('userData'), 'modelos')
+}
 
 let janela: BrowserWindow | null = null
 let saindo = false
@@ -70,10 +78,11 @@ async function iniciar(): Promise<void> {
     pastaDados: caminhos.dados,
     pastaBackups: caminhos.backups,
     primeiroUso,
-    avisoGit: await verificarDadosNoGit(caminhos.base)
+    avisoGit: await verificarDadosNoGit(caminhos.base),
+    instalado: app.isPackaged
   }
 
-  prepararReunioes(caminhos, pastaModelos(), {
+  prepararReunioes(caminhos, pastaModelos(caminhos), {
     mudou: (id) => {
       for (const w of BrowserWindow.getAllWindows()) w.webContents.send('reunioes:mudou', id)
     },
@@ -167,7 +176,8 @@ function criarJanela(): void {
   })
 
   janela.once('ready-to-show', () => {
-    if (!process.env.OYM_CAPTURA) janela?.show()
+    // aberto sozinho ao ligar o computador: fica só no ícone da barra do sistema
+    if (!process.env.OYM_CAPTURA && !abertoAoLigar()) janela?.show()
   })
 
   // Fechar a janela só esconde: o app continua na barra do sistema

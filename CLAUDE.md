@@ -52,6 +52,7 @@ Para avisar a tela que algo mudou, o motor manda `webContents.send('area:mudou')
 | `npm install` | Instala tudo (e ativa a trava do Git) |
 | `npm run dev` | App em modo desenvolvimento |
 | `npm run abrir:mac` | Compila e abre no Mac **mantendo as permissões de áudio** (use este para testar gravação) |
+| `npm run app:mac` | Gera o `Open your mind.app` em `dist/` (assinatura local, sem certificado da Apple) |
 | `npm run typecheck` | Confere os tipos: **rode sempre antes de terminar** |
 | `npm run build` | Compila: **rode sempre antes de terminar** |
 | `npm run db:gerar` | Gera migração após mudar o schema |
@@ -66,7 +67,9 @@ Variáveis de ambiente para testes (`OYM_CAPTURA` e `OYM_JS` só funcionam em de
 - `OYM_CAPTURA=/tmp/tela.png`: abre, tira uma foto da janela e fecha.
 - `OYM_JS="..."`: roda um código na tela antes da foto. O resultado aparece no terminal.
 
-O app só abre **uma cópia por vez**: feche o app antes de rodar uma captura.
+O app só abre **uma cópia por vez** (a versão do npm e a instalada em Aplicativos contam como a mesma): feche o app antes de rodar uma captura.
+
+**App instalado:** ele lembra onde ficam os dados em `~/Library/Application Support/Open your mind/onde-estao-os-dados.json` e procura os modelos em `modelos/` ao lado de `dados/`.
 
 ## Antes de terminar uma mudança
 

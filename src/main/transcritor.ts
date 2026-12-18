@@ -20,6 +20,7 @@ function acharPrograma(nome: string): string | null {
   const candidatos = [
     process.env.OYM_WHISPER ? join(process.env.OYM_WHISPER, exe) : '',
     join(pastaModelos, 'whisper', exe),
+    join(pastaModelos, 'llama', exe),
     `/opt/homebrew/bin/${exe}`,
     `/usr/local/bin/${exe}`,
     ...(process.env.PATH ?? '').split(win ? ';' : ':').map((p) => join(p, exe))
@@ -46,6 +47,15 @@ export function ferramentas() {
     segmentacao: arquivoModelo('segmentacao-pyannote-3.onnx'),
     // TitaNet (vozes de vários idiomas) separa bem melhor; o antigo fica como reserva
     voz: arquivoModelo('voz-titanet-small.onnx', 'voz-3dspeaker-eres2net.onnx')
+  }
+}
+
+/** Programa e modelo que fazem o resumo da reunião (opcionais). */
+export function ferramentasResumo() {
+  const outro = existsSync(pastaModelos) ? readdirSync(pastaModelos).find((f) => f.endsWith('.gguf')) : undefined
+  return {
+    programa: acharPrograma('llama-server'),
+    modelo: arquivoModelo('Qwen3.5-9B-Q4_K_M.gguf') ?? (outro ? join(pastaModelos, outro) : null)
   }
 }
 

@@ -45,6 +45,9 @@ export interface Reuniao extends ReuniaoResumo {
   participantes: Participante[]
   linkReuniao: string | null
   eventoChave: string | null
+  /** Resumo em texto simples (## títulos, - listas, **negrito**) */
+  resumo: string | null
+  resumoEm: string | null
 }
 
 export interface ResultadoBuscaReuniao {

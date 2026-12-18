@@ -1,5 +1,7 @@
 // Baixa os modelos de transcrição e separação de pessoas para a pasta modelos/ (fora do Git).
-import { createWriteStream, existsSync, mkdirSync, renameSync, rmSync } from 'node:fs'
+// Com --resumo, baixa também o modelo que resume as reuniões (5,7 GB, opcional).
+import { createHash } from 'node:crypto'
+import { createReadStream, createWriteStream, existsSync, mkdirSync, renameSync, rmSync } from 'node:fs'
 import { execFileSync } from 'node:child_process'
 import { join } from 'node:path'
 import { Readable } from 'node:stream'
@@ -44,5 +46,26 @@ else {
   execFileSync('tar', ['-xjf', join(tmp, 'seg.tar.bz2'), '-C', tmp])
   renameSync(join(tmp, 'sherpa-onnx-pyannote-segmentation-3-0', 'model.onnx'), seg)
   rmSync(tmp, { recursive: true, force: true })
+}
+
+if (process.argv.includes('--resumo')) {
+  const nome = 'Qwen3.5-9B-Q4_K_M.gguf'
+  const versao = '3885219b6810b007914f3a7950a8d1b469d598a5'
+  const sha256 = '03b74727a860a56338e042c4420bb3f04b2fec5734175f4cb9fa853daf52b7e8'
+  const destino = join(pasta, nome)
+  if (existsSync(destino)) console.log(`✓ ${nome} (já existe)`)
+  else {
+    console.log(`↓ ${nome} (5,7 GB, pode demorar)…`)
+    const r = await fetch(`https://huggingface.co/unsloth/Qwen3.5-9B-GGUF/resolve/${versao}/${nome}`)
+    if (!r.ok) throw new Error(`${r.status} ao baixar ${nome}`)
+    await pipeline(Readable.fromWeb(r.body), createWriteStream(destino + '.baixando'))
+    const conta = createHash('sha256')
+    await pipeline(createReadStream(destino + '.baixando'), conta)
+    if (conta.digest('hex') !== sha256) {
+      rmSync(destino + '.baixando', { force: true })
+      throw new Error('O arquivo chegou com defeito. Rode o comando de novo.')
+    }
+    renameSync(destino + '.baixando', destino)
+  }
 }
 console.log('Pronto: modelos em', pasta)

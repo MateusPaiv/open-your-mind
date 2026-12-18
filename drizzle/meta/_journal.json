@@ -43,6 +43,13 @@
       "when": 1797471289334,
       "tag": "0005_agenda",
       "breakpoints": true
+    },
+    {
+      "idx": 6,
+      "version": "6",
+      "when": 1797615227706,
+      "tag": "0006_resumo",
+      "breakpoints": true
     }
   ]
 }

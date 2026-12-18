@@ -57,6 +57,7 @@ Para avisar a tela que algo mudou, o motor manda `webContents.send('area:mudou')
 | `npm run build` | Compila: **rode sempre antes de terminar** |
 | `npm run db:gerar` | Gera migração após mudar o schema |
 | `npm run modelos` | Baixa os modelos de transcrição (~620 MB) para `modelos/` |
+| `npm run modelos:resumo` | Baixa também o modelo de resumo (5,7 GB, opcional) |
 
 ## Testando sem bagunçar os dados reais
 

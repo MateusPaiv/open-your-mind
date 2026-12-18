@@ -16,6 +16,8 @@ import { estaGravando, fecharGravacoesAbertas, prepararReunioes, reunioesApi } f
 import { METODOS_REUNIOES } from '../shared/reunioes'
 import { agendaApi, prepararAgenda } from './agenda'
 import { METODOS_AGENDA } from '../shared/agenda'
+import { encerrarResumo, prepararResumo, resumoApi } from './resumo'
+import { METODOS_RESUMO } from '../shared/resumo'
 import { capturarSeSolicitado } from './captura'
 
 app.setName('Open your mind')
@@ -94,6 +96,9 @@ async function iniciar(): Promise<void> {
       gravandoAgora = g?.id ?? null
       estadoGravacaoNaBandeja(g)
     }
+  })
+  prepararResumo((a) => {
+    for (const w of BrowserWindow.getAllWindows()) w.webContents.send('resumo:mudou', a)
   })
   prepararAgenda({
     mudou: () => {
@@ -250,6 +255,7 @@ app.on('before-quit', () => {
 
 // Backup ao fechar o app + fechamento limpo do banco
 app.on('will-quit', () => {
+  encerrarResumo()
   fecharGravacoesAbertas()
   try {
     if (backups) {
@@ -312,6 +318,10 @@ function registrarIpc(): void {
   for (const m of METODOS_REUNIOES) {
     const fn = reunioesApi[m] as (...a: unknown[]) => Promise<unknown>
     ipcMain.handle(`reunioes:${m}`, (_e, ...args) => fn(...args))
+  }
+  for (const m of METODOS_RESUMO) {
+    const fn = resumoApi[m] as (...a: unknown[]) => Promise<unknown>
+    ipcMain.handle(`resumo:${m}`, (_e, ...args) => fn(...args))
   }
 
   ipcMain.handle('entrada-rapida:fechar', () => fecharEntradaRapida())

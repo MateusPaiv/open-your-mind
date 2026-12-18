@@ -18,6 +18,7 @@ import {
   VolumeX
 } from 'lucide-react'
 import type { Reuniao } from '@shared/reunioes'
+import { transcricaoComoTexto } from '@shared/resumo'
 import { Button } from '@/components/ui/button'
 import { Confirmar } from '@/components/ui/dialogo'
 import { Menu } from '@/components/ui/menu'
@@ -27,7 +28,8 @@ import { cn, formatarBytes } from '@/lib/utils'
 import { NotaReuniao } from './NotaReuniao'
 import { LigarEvento } from './LigarEvento'
 import { QuemEQuem } from './QuemEQuem'
-import { Transcricao, transcricaoComoTexto } from './Transcricao'
+import { ResumoReuniao } from './ResumoReuniao'
+import { Transcricao } from './Transcricao'
 import { usePlayer } from './usePlayer'
 
 const IDIOMA: Record<string, string> = { pt: 'Português', es: 'Espanhol', en: 'Inglês' }
@@ -128,7 +130,7 @@ interface Props {
 export function DetalheReuniao({ id, aoExcluir }: Props) {
   const [r, setR] = useState<Reuniao | null>(null)
   const [titulo, setTitulo] = useState('')
-  const [aba, setAba] = useState<'transcricao' | 'pessoas' | 'notas'>('transcricao')
+  const [aba, setAba] = useState<'transcricao' | 'resumo' | 'pessoas' | 'notas'>('transcricao')
   const [nomesConhecidos, setNomesConhecidos] = useState<string[]>([])
   const [confirmar, setConfirmar] = useState<'reuniao' | 'audio' | null>(null)
   const [aviso, setAviso] = useState<string | null>(null)
@@ -293,6 +295,7 @@ export function DetalheReuniao({ id, aoExcluir }: Props) {
             {(
               [
                 ['transcricao', `Transcrição${r.falas.length ? ` (${r.falas.length})` : ''}`],
+                ['resumo', 'Resumo'],
                 ['pessoas', `Quem é quem${semNome ? ` (${semNome})` : ''}`],
                 ['notas', 'Anotações']
               ] as const
@@ -326,6 +329,8 @@ export function DetalheReuniao({ id, aoExcluir }: Props) {
                 {r.status === 'gravando' ? 'A transcrição começa sozinha quando você parar de gravar.' : 'A transcrição aparece aqui quando terminar.'}
               </p>
             )
+          ) : aba === 'resumo' ? (
+            <ResumoReuniao key={id} reuniao={r} pessoasSemNome={semNome} aoAbrirQuemEQuem={() => setAba('pessoas')} />
           ) : aba === 'pessoas' ? (
             r.falas.length > 0 ? (
               <QuemEQuem reuniao={r} nomesConhecidos={nomesConhecidos} />

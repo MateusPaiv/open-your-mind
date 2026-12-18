@@ -180,6 +180,9 @@ export const reunioes = sqliteTable(
     /** Participantes copiados do evento (JSON), para não depender da agenda depois */
     participantes: text('participantes').notNull().default('[]'),
     linkReuniao: text('link_reuniao'),
+    /** Resumo (texto com ## títulos e listas), feito aqui, colado ou editado */
+    resumo: text('resumo'),
+    resumoEm: text('resumo_em'),
     criadoEm: text('criado_em').notNull().$defaultFn(agora),
     atualizadoEm: text('atualizado_em').notNull().$defaultFn(agora)
   },

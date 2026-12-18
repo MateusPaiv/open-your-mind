@@ -1,5 +1,6 @@
 import { useEffect, type ReactNode } from 'react'
 import { X } from 'lucide-react'
+import { cn } from '@/lib/utils'
 import { Button } from './button'
 
 export function Dialogo({
@@ -7,13 +8,16 @@ export function Dialogo({
   titulo,
   aoFechar,
   children,
-  rodape
+  rodape,
+  largo
 }: {
   aberto: boolean
   titulo: string
   aoFechar: () => void
   children: ReactNode
   rodape?: ReactNode
+  /** Para textos maiores */
+  largo?: boolean
 }) {
   useEffect(() => {
     if (!aberto) return
@@ -26,7 +30,7 @@ export function Dialogo({
   return (
     <div className="fixed inset-0 z-50 flex items-start justify-center bg-black/40 pt-[15vh]" onMouseDown={aoFechar}>
       <div
-        className="w-full max-w-md rounded-xl border border-border bg-card shadow-2xl"
+        className={cn('w-full max-w-md rounded-xl border border-border bg-card shadow-2xl', largo && 'max-w-2xl')}
         onMouseDown={(e) => e.stopPropagation()}
       >
         <div className="flex items-center justify-between px-5 pt-4">

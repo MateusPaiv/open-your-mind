@@ -6,6 +6,7 @@ import type { Configuracoes as Cfg, InfoApp, InfoBackup, Tema, TipoBackup } from
 import { Cabecalho } from '@/components/Cabecalho'
 import { Button } from '@/components/ui/button'
 import { Card, CardCabecalho, CardConteudo, CardDescricao, CardTitulo } from '@/components/ui/card'
+import { EditorPrompt } from '@/components/EditorPrompt'
 import { SecaoAgenda } from '@/components/SecaoAgenda'
 import { Interruptor } from '@/components/ui/interruptor'
 import { cn, formatarBytes } from '@/lib/utils'
@@ -128,6 +129,10 @@ export function Configuracoes({ info, cfg, aoSalvar }: { info: InfoApp; cfg: Cfg
         </Secao>
 
         <SecaoAgenda cfg={cfg} aoSalvar={aoSalvar} />
+
+        <Secao titulo="Prompt do resumo" descricao="É o pedido que vai junto com a transcrição quando você resume uma reunião. Mude como quiser.">
+          <EditorPrompt />
+        </Secao>
 
         <ModeloDiario />
 

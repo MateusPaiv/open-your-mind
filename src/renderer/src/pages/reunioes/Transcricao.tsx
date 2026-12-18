@@ -161,14 +161,3 @@ export function Transcricao({ reuniao, tempoAtual, tocando, aoTocar, aoRenomearL
     </div>
   )
 }
-
-/** Texto para copiar e colar (ata, e-mail, outro assistente). */
-export function transcricaoComoTexto(r: Reuniao): string {
-  const nomes = new Map(r.locutores.map((l) => [l.numero, l.nome]))
-  const linhas = [`${r.titulo} — ${new Date(r.inicio).toLocaleString('pt-BR', { dateStyle: 'short', timeStyle: 'short' })}`]
-  const convidados = r.participantes.filter((p) => p.resposta !== 'recusado').map((p) => p.nome)
-  if (convidados.length) linhas.push(`Participantes: ${convidados.join(', ')}`)
-  linhas.push('')
-  for (const f of r.falas) linhas.push(`[${tempo(f.de / 1000)}] ${nomes.get(f.locutor)}: ${f.texto}`)
-  return linhas.join('\n')
-}

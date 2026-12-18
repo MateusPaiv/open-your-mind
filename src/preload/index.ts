@@ -9,6 +9,7 @@ import {
 } from '../shared/api'
 import { METODOS_REUNIOES, type ReunioesApi } from '../shared/reunioes'
 import { METODOS_AGENDA, type AgendaApi } from '../shared/agenda'
+import { METODOS_RESUMO, type AndamentoResumo, type ResumoApi } from '../shared/resumo'
 
 /** Monta um objeto { metodo: (...args) => invoke('area:metodo', ...args) } */
 function ponte<T>(area: string, metodos: readonly string[]): T {
@@ -46,6 +47,10 @@ const api: Api = {
   reunioes: {
     ...ponte<ReunioesApi>('reunioes', METODOS_REUNIOES),
     aoMudar: (cb) => ouvir<number>('reunioes:mudou', cb)
+  },
+  resumo: {
+    ...ponte<ResumoApi>('resumo', METODOS_RESUMO),
+    aoMudar: (cb) => ouvir<AndamentoResumo>('resumo:mudou', cb)
   },
 
   entradaRapida: { fechar: () => ipcRenderer.invoke('entrada-rapida:fechar') },

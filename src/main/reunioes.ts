@@ -56,6 +56,7 @@ function indexar(id: number): void {
     .orderBy(falas.de)
     .all()
     .map((f) => f.texto)
+    .concat(r.resumo ?? []) // o resumo também entra na busca
     .join('\n')
   const db = sqliteAtual()
   db.prepare('DELETE FROM reunioes_fts WHERE rowid = ?').run(id)
@@ -434,6 +435,15 @@ export function fecharGravacoesAbertas(): void {
 }
 
 export const estaGravando = () => abertos.size > 0
+export const estaTranscrevendo = () => trabalhando
+
+/** Guarda o resumo da reunião (vazio apaga). */
+export function guardarResumo(id: number, texto: string): void {
+  const limpo = texto.trim()
+  linha(id) // avisa se a reunião não existe mais
+  atualizar(id, { resumo: limpo || null, resumoEm: limpo ? agora() : null })
+  indexar(id)
+}
 
 function fecharArquivos(id: number): number {
   const a = abertos.get(id)
@@ -484,7 +494,9 @@ export const reunioesApi: ReunioesApi = {
       bytesAudio,
       participantes: JSON.parse(r.participantes) as Participante[],
       linkReuniao: r.linkReuniao,
-      eventoChave: r.eventoChave
+      eventoChave: r.eventoChave,
+      resumo: r.resumo,
+      resumoEm: r.resumoEm
     } satisfies Reuniao
   },
 

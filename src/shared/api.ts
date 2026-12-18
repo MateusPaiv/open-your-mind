@@ -17,6 +17,7 @@ import type {
 } from './tipos'
 import type { ReunioesApi } from './reunioes'
 import type { AgendaApi } from './agenda'
+import type { AndamentoResumo, ResumoApi } from './resumo'
 
 export type Tema = 'claro' | 'escuro' | 'sistema'
 
@@ -163,6 +164,7 @@ export interface Api {
   notas: NotasApi
   agenda: AgendaApi & { aoMudar(cb: () => void): () => void }
   reunioes: ReunioesApi & { aoMudar(cb: (id: number) => void): () => void }
+  resumo: ResumoApi & { aoMudar(cb: (a: AndamentoResumo) => void): () => void }
 
   /** Janela de entrada rápida */
   entradaRapida: { fechar(): Promise<void> }

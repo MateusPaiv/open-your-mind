@@ -23,6 +23,7 @@ Um app de mesa (Mac e Windows) gratuito e de código aberto. Pense num Granola +
 - Duas vozes que são a mesma pessoa? **Junte as duas**. Uma fala com a pessoa errada? **Troque quem disse**.
 - Clique numa fala para ouvir daquele ponto. Busque em tudo o que já foi dito.
 - Cada reunião tem uma página de anotações.
+- **Resumo do seu jeito**, com um prompt que você edita: feito **no seu computador**, sem internet, ou com o botão **Copiar prompt + transcrição** para colar em outra ferramenta.
 
 📅 **Agenda do Google** (só leitura)
 - Mostra as próximas reuniões com o botão **Entrar e gravar**.
@@ -84,6 +85,16 @@ npm run modelos
 
 O `npm run modelos` baixa os modelos de transcrição (**~620 MB**, uma vez só).
 
+**Opcional: resumo feito no seu computador.** Baixa um modelo de linguagem (**5,7 GB**, uma vez só). Testado num Mac com 16 GB de memória. Sem isso, o botão **Copiar prompt + transcrição** funciona do mesmo jeito.
+
+```bash
+brew install llama.cpp
+```
+
+```bash
+npm run modelos:resumo
+```
+
 **4. Gere o app e coloque em Aplicativos:**
 
 ```bash
@@ -129,6 +140,7 @@ npm run dev
 2. **Grave uma reunião.** Entre na chamada e clique em **Gravar reunião**, ou em **Entrar e gravar** na lista de próximas reuniões. Também dá para gravar pelo ícone na barra do sistema.
 3. **Use fones de ouvido**, para a sua voz não se misturar com a dos outros.
 4. Ao parar, a transcrição aparece em alguns minutos. Abra a aba **Quem é quem**, ouça cada voz e escolha o nome.
+5. Na aba **Resumo**, clique em **Resumir aqui** ou em **Copiar prompt + transcrição**. O prompt pode ser mudado ali mesmo ou em **Configurações → Prompt do resumo**.
 
 > ⚖️ **Avise as pessoas antes de gravar.** Em muitos lugares (e em muitas empresas) gravar sem consentimento não é permitido.
 
@@ -152,7 +164,7 @@ open-your-mind/
 ## Perguntas frequentes
 
 **Precisa de internet?**
-Só para baixar os modelos (uma vez) e para ler a agenda do Google. A transcrição é 100% local.
+Só para baixar os modelos (uma vez) e para ler a agenda do Google. A transcrição e o resumo feito no app são 100% locais. Se você copiar a transcrição e colar num site, aí sim ela sai do seu computador.
 
 **Funciona com Zoom / Teams?**
 Sim: o app grava o som do computador, seja qual for o programa da chamada. A ligação com a agenda é testada com o Google Agenda.
@@ -178,7 +190,7 @@ npm install-scripts approve esbuild better-sqlite3 electron-winstaller
 - [x] Gravação, transcrição local e separação de pessoas
 - [x] Agenda do Google
 - [x] **Quem é quem**: dar nome às vozes de uma vez
-- [ ] **Resumo** da reunião com um prompt que você edita
+- [x] **Resumo** da reunião com um prompt que você edita
 - [ ] Exportar e importar
 - [ ] Windows completo e instaladores prontos
 - [ ] Ata da reunião e lembrar das vozes de quem já apareceu
@@ -201,18 +213,20 @@ Ideias, bugs e pull requests são bem-vindos. Abra uma [issue](https://github.co
 | `npm run build` | Compila o app |
 | `npm run db:gerar` | Cria a migração depois de mudar `src/main/db/schema.ts` |
 | `npm run modelos` | Baixa os modelos de transcrição para `modelos/` |
+| `npm run modelos:resumo` | Baixa também o modelo de resumo (5,7 GB, opcional) |
 | `npm run dist:mac` / `dist:win` | Gera o instalador em `dist/` |
 
 **Feito com:** Electron · React · TypeScript · Tailwind CSS · SQLite (better-sqlite3) · Drizzle ORM · Tiptap · dnd-kit · electron-vite.
 
 ## Créditos
 
-A transcrição e a separação de vozes usam projetos abertos incríveis:
+A transcrição, a separação de vozes e o resumo usam projetos abertos incríveis:
 [whisper.cpp](https://github.com/ggml-org/whisper.cpp) (MIT) com os modelos Whisper da OpenAI (MIT) ·
 [Silero VAD](https://github.com/snakers4/silero-vad) (MIT) ·
 [sherpa-onnx](https://github.com/k2-fsa/sherpa-onnx) (Apache-2.0) ·
 [pyannote segmentation 3.0](https://huggingface.co/pyannote/segmentation-3.0) (MIT) ·
 [TitaNet](https://catalog.ngc.nvidia.com/orgs/nvidia/teams/nemo/models/titanet_small) da NVIDIA NeMo (CC-BY-4.0) ·
+[llama.cpp](https://github.com/ggml-org/llama.cpp) (MIT) com o modelo [Qwen3.5-9B](https://huggingface.co/unsloth/Qwen3.5-9B-GGUF) (Apache-2.0) ·
 [ical.js](https://github.com/kewisch/ical.js) (MPL-2.0).
 
 ## Licença
